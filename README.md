@@ -24,6 +24,8 @@ Astro 7 的 dev 与 preview 服务器都在后台运行（终端会立刻返回�
 
 Astro 7.5 要求 Node ≥22.23.4。本项目用的 Node 由 pnpm 管理，所以系统里装的是哪个版本都不影响；升级时改 `package.json` 的 `devEngines.runtime` 和 `.node-version` 两处。
 
+升级 pnpm（`package.json` 的 `packageManager`）之后要重新生成锁文件再提交。本机全局配置若是 `pmOnFail=ignore`，普通的 `pnpm install` 不会更新锁文件里 pnpm 自身版本钉的记录，CI 的 `pnpm install --frozen-lockfile` 会失败；这时用 `pnpm install --config.pm-on-fail=download`。详见 [deploy/README.md](deploy/README.md) 的「踩过的坑」。
+
 ## 目录结构
 
 ```
@@ -44,7 +46,8 @@ scripts/
   build.mjs                      分语言构建（package.json 里的 build / build:en / build:zh）
   sync-repos.mjs                 从 GitHub 拉取最近推送时间写回 repos.json
   build-icons.mjs                由印章生成 favicon 和分享图（产物已提交，改印章时才需要跑）
-deploy/                          中文版发布脚本、nginx 配置、首次上线步骤
+  make-nginx-conf.mjs            由宝塔面板生成的站点配置生成中文站的 nginx 配置 deploy/nginx-tonyxyz.cn.conf
+deploy/                          中文版发布脚本、nginx 配置、部署说明（首次上线、回滚、踩过的坑）
 ```
 
 ## 加一个项目
@@ -66,8 +69,8 @@ deploy/                          中文版发布脚本、nginx 配置、首次�
 ## 部署
 
 - 英文版：Cloudflare Pages 的 Git 集成。推 `main` 后由 Cloudflare 自己拉代码构建（`pnpm run build:en` → `dist/en`），GitHub 仓库里不需要任何 secret；其他分支和 PR 各有一个预览地址。
-- 中文版：`.github/workflows/deploy-cn.yml` 构建后经 SSH 发布到阿里云 ECS，需要 `DEPLOY_HOST`、`DEPLOY_PORT`、`DEPLOY_USER`、`DEPLOY_SSH_KEY` 四个 secrets 和仓库变量 `CN_DEPLOY=true`。
-- 首次连接仓库、绑定域名、切换 nginx：[deploy/README.md](deploy/README.md)
+- 中文版：`.github/workflows/deploy-cn.yml` 构建后经 SSH 发布到阿里云 ECS（`releases/<时间戳>/` + `current` 符号链接），需要 `DEPLOY_HOST`、`DEPLOY_PORT`、`DEPLOY_USER`、`DEPLOY_SSH_KEY` 四个 secrets 和仓库变量 `CN_DEPLOY=true`。服务器上的 nginx 配置是 `deploy/nginx-tonyxyz.cn.conf`。
+- 域名绑定、服务器 nginx 切换、回滚、踩过的坑：[deploy/README.md](deploy/README.md)
 - 本地手动发布英文版：`pnpm run build:en && pnpm dlx wrangler pages deploy`（项目名和产物目录在 `wrangler.jsonc` 里）
 
 ## License

@@ -24,6 +24,8 @@ The Astro 7 dev and preview servers run in the background (the prompt returns at
 
 Astro 7.5 needs Node 22.23.4 or newer. The Node version is managed by pnpm, so it does not matter which Node is installed system-wide; to upgrade, change `devEngines.runtime` in `package.json` and `.node-version`.
 
+After bumping the pnpm version (`packageManager` in `package.json`), regenerate the lockfile and commit it. If your global pnpm config has `pmOnFail=ignore`, a plain `pnpm install` does not update the lockfile's record of the pinned pnpm version, and CI's `pnpm install --frozen-lockfile` fails; use `pnpm install --config.pm-on-fail=download` instead. Details in [deploy/README.md](deploy/README.md) (Chinese).
+
 ## Layout
 
 ```
@@ -44,7 +46,8 @@ scripts/
   build.mjs                      per-language build (build / build:en / build:zh in package.json)
   sync-repos.mjs                 fetches last-push dates from GitHub into repos.json
   build-icons.mjs                derives favicons and social images from the seal (output is committed; rerun only if the seal changes)
-deploy/                          release script and nginx config for the Chinese edition, first-launch guide
+  make-nginx-conf.mjs            derives the Chinese edition's nginx config (deploy/nginx-tonyxyz.cn.conf) from the config the Baota panel generates
+deploy/                          release script, nginx config and deployment notes for the Chinese edition (go-live, rollback, pitfalls)
 ```
 
 ## Adding a project
@@ -66,8 +69,8 @@ The idea is an engineer's ledger: paper (a cool green-grey), ink and hairlines, 
 ## Deployment
 
 - English edition: Cloudflare Pages with its Git integration. Pushing to `main` makes Cloudflare pull and build the repository itself (`pnpm run build:en` → `dist/en`); no GitHub secrets are needed, and every other branch and pull request gets its own preview URL.
-- Chinese edition: `.github/workflows/deploy-cn.yml` builds and publishes to the Aliyun ECS over SSH. It needs the `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER` and `DEPLOY_SSH_KEY` secrets plus the repository variable `CN_DEPLOY=true`.
-- First-time setup (connecting the repository, attaching domains, switching nginx): [deploy/README.md](deploy/README.md) (Chinese)
+- Chinese edition: `.github/workflows/deploy-cn.yml` builds and publishes to the Aliyun ECS over SSH (`releases/<timestamp>/` plus a `current` symlink). It needs the `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER` and `DEPLOY_SSH_KEY` secrets plus the repository variable `CN_DEPLOY=true`. The nginx config on the server is `deploy/nginx-tonyxyz.cn.conf`.
+- Domain setup, switching nginx on the server, rollback and pitfalls: [deploy/README.md](deploy/README.md) (Chinese)
 - Manual release of the English edition from a local machine: `pnpm run build:en && pnpm dlx wrangler pages deploy` (project name and output directory live in `wrangler.jsonc`)
 
 ## License

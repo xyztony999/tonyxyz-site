@@ -19,7 +19,8 @@
     "preview:zh": "node scripts/with-locale.mjs zh preview",
     "check": "astro check",
     "sync:repos": "node scripts/sync-repos.mjs",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "nginx:conf": "node scripts/make-nginx-conf.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
