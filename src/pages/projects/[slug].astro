@@ -1,0 +1,164 @@
+---
+import CodeBlock from '../../components/CodeBlock.astro';
+import InlineCode from '../../components/InlineCode.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { render } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import kindlePreview from '../../assets/kindle-calendar.png';
+import { ui } from '../../i18n/ui';
+import { locale, routes } from '../../lib/locale';
+import { getByCategory, getNeighbors, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const groups = await getByCategory();
+  return groups.flatMap((group) =>
+    group.projects.map((project) => ({ params: { slug: project.slug }, props: { project } })),
+  );
+}
+
+interface Props {
+  project: Project;
+}
+
+interface SpecItem {
+  term: string;
+  value?: string;
+  mono?: boolean;
+  href?: string;
+  /** wide 占两列（内容长），full 占满一整行 */
+  span?: 'wide' | 'full';
+}
+
+const { project } = Astro.props;
+const t = ui[locale];
+const { tagline, summary, highlights } = project.text.data;
+const { Content } = await render(project.text);
+const { previous, next } = await getNeighbors(project.slug);
+const alias = project.alias?.[locale];
+
+// 有截图的项目登记在这里；图是各项目自己的公开渲染图或官网素材
+const shots: Record<string, { image: ImageMetadata; alt: string; caption: string }> = {
+  'kindle-calendar': {
+    image: kindlePreview,
+    alt: locale === 'zh' ? 'Kindle 台历的「今日」页：日期、时钟、天气、日出日落与一言' : 'The today page of the Kindle calendar: date, clock, weather, sun curve and a quote',
+    caption:
+      locale === 'zh'
+        ? 'Kindle 上实际显示的「今日」页，由服务端渲染成灰度图'
+        : 'The today page as shown on the Kindle, rendered server-side as a grayscale image',
+  },
+};
+const shot = shots[project.slug];
+
+const items: SpecItem[] = [
+  { term: t.projects.spec.stack, value: project.builtWith, span: 'wide' },
+  { term: t.projects.spec.platforms, value: project.platforms.join(', ') },
+  { term: t.projects.spec.license, value: project.license },
+  { term: t.projects.spec.release, value: project.version, mono: true },
+  { term: t.projects.spec.updated, value: project.updated, mono: true },
+  { term: t.projects.spec.repository, value: project.repo.replace(/^https?:\/\//, ''), href: project.repo, span: 'full' },
+];
+const spec = items.filter((item) => item.value);
+---
+
+<BaseLayout path={routes.project(project.slug)} title={project.name} description={summary}>
+  <article class="page">
+    <header class="project-header">
+      <a class="back-link" href={routes.projects()}>{t.projects.back}</a>
+      <h1 class="project__name">
+        {project.name}
+        {alias && <span class="project__alias">{alias}</span>}
+      </h1>
+      <p class="project__tagline">{tagline}</p>
+      <p class="project__summary">{summary}</p>
+      <div class="project__actions">
+        {
+          project.website && (
+            <a class="button button--primary" href={project.website} rel="noopener">
+              {t.projects.website}
+            </a>
+          )
+        }
+        <a class="button" href={project.repo} rel="noopener">{t.projects.repo}</a>
+        {
+          project.mirror && (
+            <a class="button" href={project.mirror} rel="noopener">
+              {t.projects.mirror}
+            </a>
+          )
+        }
+      </div>
+    </header>
+
+    <section class="section section--flush">
+      <dl class="spec">
+        {
+          spec.map((item) => (
+            <div class:list={['spec__item', { 'spec__item--wide': item.span === 'wide', 'spec__item--full': item.span === 'full' }]}>
+              <dt class="spec__term">{item.term}</dt>
+              <dd class:list={['spec__value', { mono: item.mono }]}>
+                {item.href ? <a href={item.href} rel="noopener">{item.value}</a> : item.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">{t.projects.highlights}</h2>
+      <ul class="highlights">
+        {highlights.map((item) => (
+          <li>
+            <span><InlineCode text={item} /></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {
+      shot && (
+        <section class="section">
+          <figure class="figure figure--portrait">
+            <Image src={shot.image} alt={shot.alt} widths={[480, 758]} sizes="(min-width: 480px) 416px, 100vw" />
+            <figcaption>{shot.caption}</figcaption>
+          </figure>
+        </section>
+      )
+    }
+
+    {
+      project.install && (
+        <section class="section">
+          <h2 class="section-title section-title--spaced">{t.projects.quickStart}</h2>
+          {project.install.map((entry) => (
+            <CodeBlock label={entry.label} command={entry.command} copyLabel={t.copy.label} copyDone={t.copy.done} />
+          ))}
+        </section>
+      )
+    }
+
+    <section class="section prose">
+      <Content />
+    </section>
+
+    <nav class="section pager" aria-label={locale === 'zh' ? '项目导航' : 'Project navigation'}>
+      {
+        previous && (
+          <a class="pager__link" href={routes.project(previous.slug)} rel="prev">
+            <span class="pager__label">{t.projects.previous}</span>
+            <span class="pager__name">{previous.name}</span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="pager__link pager__link--next" href={routes.project(next.slug)} rel="next">
+            <span class="pager__label">{t.projects.next}</span>
+            <span class="pager__name">{next.name}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

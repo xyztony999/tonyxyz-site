@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import { ui } from '../../i18n/ui';
+import { locale, routes } from '../../lib/locale';
+import { getByCategory } from '../../lib/projects';
+
+const t = ui[locale];
+const groups = await getByCategory();
+---
+
+<BaseLayout path={routes.projects()} title={t.projects.title} description={t.projects.lead}>
+  <section class="page page-head">
+    <h1>{t.projects.title}</h1>
+    <p>{t.projects.lead}</p>
+  </section>
+
+  <div class="page">
+    {
+      groups.map((group) => (
+        <section class="section" aria-labelledby={`category-${group.category}`}>
+          <div class="section-head">
+            <h2 class="section-title" id={`category-${group.category}`}>
+              {t.projects.categories[group.category]}
+            </h2>
+          </div>
+          <div class="ledger">
+            {group.projects.map((project) => (
+              <ProjectRow project={project} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

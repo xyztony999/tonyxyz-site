@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PERSON } from '../config/site';
+import { ui } from '../i18n/ui';
+import { locale, routes } from '../lib/locale';
+
+const t = ui[locale];
+const social = locale === 'zh' ? ['github', 'gitee', 'linkedin'] : ['github', 'linkedin'];
+const urls: Record<string, string> = { github: PERSON.github, gitee: PERSON.gitee, linkedin: PERSON.linkedin };
+---
+
+<BaseLayout path={routes.about()} title={t.about.title} description={t.about.paragraphs[0]}>
+  <article class="page">
+    <header class="page-head">
+      <h1>{t.about.title}</h1>
+    </header>
+
+    <div class="section section--flush prose">
+      {t.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+
+    <section class="section prose">
+      <h2>{t.about.beyondTitle}</h2>
+      <ul>
+        {t.about.beyond.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title section-title--spaced">{t.about.contactTitle}</h2>
+      <p class="section-text">{t.about.contactText}</p>
+      <div class="intro__actions">
+        <a class="button button--primary" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+        {
+          social.map((key) => (
+            <a class="button" href={urls[key]} rel="me">
+              {key === 'github' ? 'GitHub' : key === 'gitee' ? 'Gitee' : 'LinkedIn'}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,134 @@
+---
+import '@fontsource-variable/golos-text';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { LOCALES, PERSON } from '../config/site';
+import { ui } from '../i18n/ui';
+import { abs, alt, locale, otherLocale } from '../lib/locale';
+
+interface Props {
+  /** 当前页路径：以 / 开头，非首页以 / 结尾，与 trailingSlash 的约定一致 */
+  path: string;
+  /** 页面标题里名字前面的部分；首页不传，直接用站点标题 */
+  title?: string;
+  description?: string;
+  /** 不进搜索引擎、不写 canonical 与 sitemap 相关标签（目前只有 404） */
+  noindex?: boolean;
+}
+
+const { path, title, description = LOCALES[locale].description, noindex = false } = Astro.props;
+const name = locale === 'zh' ? PERSON.nameZh : PERSON.nameEn;
+const pageTitle = title ? `${title} — ${name}` : LOCALES[locale].title;
+const current = LOCALES[locale];
+const other = LOCALES[otherLocale];
+const t = ui[locale];
+---
+
+<!doctype html>
+<html lang={current.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={abs(path)} />
+          <link rel="alternate" hreflang={current.hreflang} href={abs(path)} />
+          <link rel="alternate" hreflang={other.hreflang} href={alt(path)} />
+          <link rel="alternate" hreflang="x-default" href={new URL(path, LOCALES.en.url).href} />
+          <link rel="sitemap" href="/sitemap-index.xml" />
+        </>
+      )
+    }
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" type="image/png" sizes="32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151819" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:image" content={new URL(locale === 'zh' ? '/og-zh.png' : '/og-en.png', current.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={locale === 'zh' ? 'en_US' : 'zh_CN'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      // 首屏绘制前应用手选的主题，避免闪烁；localStorage 不可用时静默跟系统。
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        } catch {}
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">{t.nav.skip}</a>
+    <Header path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // 主题开关：手选后写进 localStorage，页面开头的内联脚本会在下次访问时读出来。
+      const toggle = document.getElementById('theme-toggle');
+      const effectiveTheme = () =>
+        document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      toggle?.addEventListener('click', () => {
+        const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+      });
+
+      // 安装命令的复制按钮。事件委托，按钮复制后短暂显示「已复制」。
+      const copyText = async (text: string) => {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        // 非安全上下文（例如 http 预览）没有 clipboard API，退回到临时文本框
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      };
+
+      document.addEventListener('click', (event) => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-copy]');
+        if (!button) return;
+        const idle = button.dataset.copyIdle ?? '';
+        copyText(button.dataset.copy ?? '').then(() => {
+          button.dataset.state = 'done';
+          button.textContent = button.dataset.copyDone ?? idle;
+          window.setTimeout(() => {
+            delete button.dataset.state;
+            button.textContent = idle;
+          }, 1600);
+        });
+      });
+    </script>
+  </body>
+</html>

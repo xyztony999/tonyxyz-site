@@ -1,0 +1,44 @@
+---
+import Seal from './Seal.astro';
+import { LOCALES, PERSON } from '../config/site';
+import { ui } from '../i18n/ui';
+import { locale, otherLocale } from '../lib/locale';
+
+const t = ui[locale];
+const other = LOCALES[otherLocale];
+const name = locale === 'zh' ? PERSON.nameZh : PERSON.nameEn;
+const year = new Date().getFullYear();
+const links = locale === 'zh' ? ['github', 'gitee', 'linkedin'] : ['github', 'linkedin'];
+const labels: Record<string, string> = { github: 'GitHub', gitee: 'Gitee', linkedin: 'LinkedIn' };
+const urls: Record<string, string> = { github: PERSON.github, gitee: PERSON.gitee, linkedin: PERSON.linkedin };
+---
+
+<footer class="site-footer">
+  <div class="page footer-grid">
+    <div class="footer-id">
+      <Seal size={56} />
+      <p class="footer-id__name">{name}</p>
+      <a class="footer-id__email" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+    </div>
+
+    <ul class="footer-links">
+      {
+        links.map((key) => (
+          <li>
+            <a href={urls[key]} rel="me">
+              {labels[key]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="footer-note">
+      <p>{t.footer.hosted}</p>
+      <p>
+        <a href={other.url} hreflang={other.hreflang} lang={other.lang}>{t.footer.otherEdition}</a>
+      </p>
+      <p>© {year} {name}</p>
+    </div>
+  </div>
+</footer>

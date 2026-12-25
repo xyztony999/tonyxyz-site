@@ -1,0 +1,10 @@
+{
+  // 英文版 → Cloudflare Pages 项目 tonyxyz（tonyxyz.com）。
+  // 日常发布走 Cloudflare 的 Git 集成：推 main 后由 Cloudflare 自己拉代码构建（见 deploy/README.md），
+  // GitHub 仓库里不需要任何 secret。这个文件只用于本地手动发布：
+  //   pnpm run build:en && pnpm dlx wrangler pages deploy
+  // 产物目录与 astro.config.mjs 里 SITE_LOCALE=en 时的 outDir 一致。
+  "name": "tonyxyz",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./dist/en"
+}

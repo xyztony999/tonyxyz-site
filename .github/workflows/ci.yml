@@ -1,0 +1,33 @@
+# ci：pull request 与非 main 分支上的检查——类型检查 + 两个语言版本都能构建。
+# main 分支：英文版由 Cloudflare Pages 的 Git 集成构建，中文版由 deploy-cn.yml 构建并发布，这里不重复。
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 类型检查
+        run: pnpm run check
+      - name: 构建中英两个版本
+        run: pnpm run build

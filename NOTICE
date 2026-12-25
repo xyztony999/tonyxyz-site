@@ -1,0 +1,14 @@
+tonyxyz-site
+Copyright (c) 2026 Xinyi Zhang
+
+This site bundles two typefaces, both under the SIL Open Font License 1.1:
+
+- Golos Text (https://github.com/google/fonts/tree/main/ofl/golostext),
+  bundled through @fontsource-variable/golos-text
+- JetBrains Mono (https://www.jetbrains.com/lp/mono/),
+  bundled through @fontsource-variable/jetbrains-mono
+
+The seal mark in src/assets/seal-path.json is the outline of the character 张,
+taken from Noto Sans SC (https://github.com/google/fonts/tree/main/ofl/notosanssc),
+which is licensed under the SIL Open Font License 1.1. Only the outline of that
+single glyph is kept here; the font software itself is not distributed.

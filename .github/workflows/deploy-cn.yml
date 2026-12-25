@@ -1,0 +1,63 @@
+# deploy-cn：中文版 → 阿里云 ECS（宝塔面板管理的 nginx），域名 tonyxyz.cn
+# 触发：push main 或手动 workflow_dispatch；只有仓库变量 CN_DEPLOY 设为字符串 'true' 时才执行部署。
+# 前置 secrets：DEPLOY_HOST、DEPLOY_USER、DEPLOY_SSH_KEY，可选 DEPLOY_PORT（默认 22）。
+#   命名与 kindle-calendar 的流水线一致，同一台服务器可以复用同一组 secrets。
+# 服务器目录结构见 deploy/deploy-cn.sh，nginx 站点配置见 deploy/nginx-tonyxyz.cn.conf，首次上线步骤见 deploy/README.md。
+name: deploy-cn
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cn
+  # 服务器上的发布不适合中途取消，排队执行
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # secrets 不能写在 job 级的 if 里，所以用仓库变量做开关：
+    # Settings → Secrets and variables → Actions → Variables → 新建 CN_DEPLOY = true
+    if: ${{ vars.CN_DEPLOY == 'true' }}
+    env:
+      DEPLOY_DIR: /www/wwwroot/tonyxyz.cn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 类型检查
+        run: pnpm run check
+      - name: 构建中文版
+        run: pnpm run build:zh
+      - name: 打包
+        run: tar -C dist/zh -czf site.tgz .
+      - name: 上传到服务器
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          port: ${{ secrets.DEPLOY_PORT || '22' }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: site.tgz
+          target: ${{ env.DEPLOY_DIR }}
+      - name: 解压并切换版本
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_DIR: ${{ env.DEPLOY_DIR }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          port: ${{ secrets.DEPLOY_PORT || '22' }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_DIR
+          script_path: deploy/deploy-cn.sh

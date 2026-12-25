@@ -1,0 +1,9 @@
+# 本项目需要的 Node 版本声明在 package.json 的 devEngines.runtime：pnpm 会在安装时自动准备这一版 Node
+# （存放在 pnpm store，不改系统 Node），pnpm run / pnpm exec 都使用它。Astro 7.5 要求 Node ≥22.23.4，
+# 而机器上的全局 Node 可能更旧。升级 Node 时改 package.json 和 .node-version 两处即可。
+
+# pnpm 12 默认不采用发布时间过短的包版本。下面两个字体包发布未满窗口期，但它们是 Fontsource
+# 的正式发行版，按精确版本放行（由 pnpm 在 2026-12-25 首次安装时写入，这里补了说明）。
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/golos-text@6.0.0'
+  - '@fontsource-variable/jetbrains-mono@6.0.0'

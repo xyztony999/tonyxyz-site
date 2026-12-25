@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- 分享图（Open Graph）模板，由 scripts/build-icons.mjs 渲染成 public/og-en.png / og-zh.png。不是站点页面。
+     渲染时会替换 __LANG__、__SEAL_PATH__、__FONT_URL__ 三个占位符。 -->
+<html lang="__LANG__">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Golos Text Variable';
+        src: url('__FONT_URL__') format('woff2-variations');
+        font-weight: 400 900;
+        font-display: block;
+      }
+      :root {
+        --paper: #f3f5f1;
+        --ink: #171c1a;
+        --ink-3: #5d6863;
+        --rule-strong: #b7c0b8;
+        --seal: #b8321c;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Golos Text Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+      }
+      .frame {
+        box-sizing: border-box;
+        height: 630px;
+        padding: 56px 64px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .seal {
+        width: 76px;
+        height: 76px;
+        color: var(--seal);
+        flex: none;
+      }
+      .name {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .role {
+        margin-top: 4px;
+        color: var(--ink-3);
+        font-size: 18px;
+        font-weight: 500;
+      }
+      h1 {
+        margin: 0;
+        max-width: 17em;
+        font-size: 52px;
+        font-weight: 700;
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+      }
+      html[lang^='zh'] h1 {
+        font-size: 50px;
+        line-height: 1.3;
+        letter-spacing: 0;
+      }
+      .ledger {
+        border-top: 1px solid var(--rule-strong);
+        padding-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px 40px;
+        font-size: 17px;
+      }
+      .ledger span {
+        color: var(--ink-3);
+        font-weight: 500;
+      }
+      .ledger strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .ledger .zh {
+        display: none;
+      }
+      html[lang^='zh'] .ledger .en {
+        display: none;
+      }
+      html[lang^='zh'] .ledger .zh {
+        display: inline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="top">
+        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+          <rect width="100" height="100" rx="12" fill="currentColor"></rect>
+          <path d="__SEAL_PATH__" fill="#f3f5f1"></path>
+        </svg>
+        <div>
+          <div class="name" id="name">Xinyi Zhang</div>
+          <div class="role" id="role">Software engineer, Beijing</div>
+        </div>
+      </div>
+
+      <h1 id="headline">Software engineer in Beijing, building small, self-contained tools for developers.</h1>
+
+      <div class="ledger">
+        <div><strong>dougong</strong> <span class="en">server panel</span><span class="zh">服务器面板</span></div>
+        <div><strong>TinyPost</strong> <span class="en">local API client</span><span class="zh">本地 API 客户端</span></div>
+        <div><strong>DevToolbox</strong> <span class="en">runtimes and Git identity</span><span class="zh">运行时与 Git 身份</span></div>
+      </div>
+    </div>
+
+    <script>
+      if (document.documentElement.lang.startsWith('zh')) {
+        document.getElementById('name').textContent = '张心一';
+        document.getElementById('role').textContent = '软件开发工程师，北京';
+        document.getElementById('headline').textContent = '软件开发工程师，坐标北京，为开发者做一些小而自洽的工具。';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  /** 入口名，例如 install.sh、Claude Code；命令是针对它写的 */
+  label?: string;
+  command: string;
+  copyLabel: string;
+  copyDone: string;
+}
+
+const { label, command, copyLabel, copyDone } = Astro.props;
+---
+
+<div class="code">
+  {label && <span class="code__title">{label}</span>}
+  <pre tabindex="0"><code>{command}</code></pre>
+  <button class="code__copy" type="button" data-copy={command} data-copy-idle={copyLabel} data-copy-done={copyDone}>
+    {copyLabel}
+  </button>
+</div>

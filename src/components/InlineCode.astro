@@ -1,0 +1,18 @@
+---
+interface Props {
+  /** 一行文字，反引号包起来的片段渲染成 <code> */
+  text: string;
+}
+
+const { text } = Astro.props;
+const parts = text
+  .split(/(`[^`]+`)/g)
+  .filter(Boolean)
+  .map((chunk) =>
+    chunk.length > 2 && chunk.startsWith('`') && chunk.endsWith('`')
+      ? { code: true, value: chunk.slice(1, -1) }
+      : { code: false, value: chunk },
+  );
+---
+
+{parts.map((part) => (part.code ? <code>{part.value}</code> : part.value))}
