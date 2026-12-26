@@ -137,3 +137,6 @@ Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packag
   面板的 lua 规则按 nginx 的 `root` 去读。所以新配置没有改 `root`，站点文件是在 `location /` 里单独指向 `current` 的。
 - **面板默认的静态资源规则会接管 js/css/图片**：那两条规则用的是面板的 `root`，而且会把 HTML 缓存 12 小时。
   新配置把它们整段换成了指向 `current` 的 location。
+- **Cloudflare Pages 上删掉一个页面后，原地址还会返回旧页面**：状态码 200，响应头是 `Cache-Control: public, s-maxage=604800`，
+  最长持续 7 天（2026-12-26 删关于页时实测；同一次发布里改动的页面是即时的，只有被删的页面受影响）。
+  所以删页面时在 `public/_redirects` 里加一条跳转，例如 `/about/ / 301`。中文版（nginx）没有这个现象，被删的地址直接 404。

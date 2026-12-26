@@ -18,9 +18,12 @@ for (const locale of targets) {
   const code = runAstro(locale, ['build']);
   if (code !== 0) process.exit(code);
 
-  // public/ 是两个版本共用的，_headers 只对 Cloudflare Pages 有意义，中文版（nginx）里不需要这个文件
-  const headers = path.join(root, 'dist', locale, '_headers');
-  if (locale === 'zh' && existsSync(headers)) {
-    rmSync(headers);
+  // public/ 是两个版本共用的。_headers 和 _redirects 只对 Cloudflare Pages 有意义，
+  // 中文版（nginx）里不需要这两个文件
+  for (const name of ['_headers', '_redirects']) {
+    const file = path.join(root, 'dist', locale, name);
+    if (locale === 'zh' && existsSync(file)) {
+      rmSync(file);
+    }
   }
 }
