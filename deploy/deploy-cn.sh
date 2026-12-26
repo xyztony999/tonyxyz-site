@@ -44,7 +44,10 @@ echo "已发布：$(readlink -f current)"
 
 # 健康检查：本机 nginx 是否已经在用新目录提供服务（站点还没切换到 current 时只提示，不算失败）。
 # 请求 443 而不是 80：面板的站点配置会把 80 跳转到 https，在 80 上拿不到页面。
-if curl -fsSk -m 5 --resolve tonyxyz.cn:443:127.0.0.1 https://tonyxyz.cn/ 2>/dev/null | grep -q '<html lang="zh-CN"'; then
+# 先把页面取回来再判断，不写成 curl | grep -q：grep 一匹配到就退出，curl 可能因为管道被关而以 23 结束，
+# 在 pipefail 下整条管道会被判为失败（偶发，实测约 2%）。
+page=$(curl -fsSk -m 5 --resolve tonyxyz.cn:443:127.0.0.1 https://tonyxyz.cn/ 2>/dev/null || true)
+if [[ "$page" == *'<html lang="zh-CN"'* ]]; then
   echo "健康检查通过：nginx 已在提供中文站"
 else
   echo "提示：文件已就位，但 nginx 还没有把 tonyxyz.cn 指到 $DIR/current。切换方法见 deploy/README.md。"
