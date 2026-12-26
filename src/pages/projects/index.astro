@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectRow from '../../components/ProjectRow.astro';
+import ProjectsTable from '../../components/ProjectsTable.astro';
 import { ui } from '../../i18n/ui';
 import { locale, routes } from '../../lib/locale';
 import { getByCategory } from '../../lib/projects';
@@ -23,11 +23,7 @@ const groups = await getByCategory();
               {t.projects.categories[group.category]}
             </h2>
           </div>
-          <div class="ledger">
-            {group.projects.map((project) => (
-              <ProjectRow project={project} />
-            ))}
-          </div>
+          <ProjectsTable rows={[{ projects: group.projects }]} />
         </section>
       ))
     }

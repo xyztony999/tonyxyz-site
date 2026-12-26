@@ -11,8 +11,9 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
-const SEAL = '#b8321c';
-const PAPER = '#f3f5f1';
+// 和 src/styles/global.css 浅色主题的 --seal、--paper 一致
+const SEAL = '#c8321c';
+const PAPER = '#f6f6f3';
 
 const { d } = JSON.parse(await readFile(path.join(root, 'src/assets/seal-path.json'), 'utf8'));
 
@@ -55,12 +56,15 @@ if (!browser) {
   const fontUrl = pathToFileURL(
     path.join(root, 'node_modules', '@fontsource-variable', 'golos-text', 'files', 'golos-text-latin-wght-normal.woff2'),
   ).href;
+  // 中文用站点自己的字体子集，分享图里的汉字和网页里是同一款字
+  const cjkFontUrl = pathToFileURL(path.join(root, 'src', 'assets', 'fonts', 'noto-sans-sc-subset.woff2')).href;
 
   for (const lang of ['en', 'zh']) {
     const html = template
       .replaceAll('__LANG__', lang)
       .replaceAll('__SEAL_PATH__', d)
-      .replaceAll('__FONT_URL__', fontUrl);
+      .replaceAll('__FONT_URL__', fontUrl)
+      .replaceAll('__CJK_FONT_URL__', cjkFontUrl);
     const source = path.join(cacheDir, `og-${lang}.html`);
     const output = path.join(publicDir, `og-${lang}.png`);
     await writeFile(source, html);

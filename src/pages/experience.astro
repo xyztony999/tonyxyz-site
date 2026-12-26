@@ -1,11 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RoleTable, { type RoleRow } from '../components/RoleTable.astro';
 import { cv } from '../data/cv';
 import { ui } from '../i18n/ui';
 import { locale, routes } from '../lib/locale';
 
 const t = ui[locale];
 const resume = cv[locale];
+const roles: RoleRow[] = resume.roles;
+const schools: RoleRow[] = resume.schools.map(({ start, end, school, degree, location, link, points }) => ({
+  start,
+  end,
+  org: school,
+  href: link,
+  title: degree,
+  location,
+  points,
+}));
 ---
 
 <BaseLayout path={routes.experience()} title={t.cv.title} description={t.cv.description}>
@@ -14,77 +25,36 @@ const resume = cv[locale];
   </section>
 
   <div class="page">
-    <section class="section section--flush" aria-labelledby="work-title">
-      <h2 class="section-title" id="work-title">{t.cv.work}</h2>
-      <ul class="roles">
-        {
-          resume.roles.map((role) => (
-            <li class="role">
-              <span class="role__period mono">
-                {role.start} – {role.end}
-              </span>
-              <div>
-                <span class="role__org">{role.org}</span>
-                <p class="role__meta">
-                  <strong>{role.title}</strong>
-                  {role.location && `, ${role.location}`}
-                </p>
-                {role.note && <p class="role__note">{role.note}</p>}
-                <ul class="role__points">
-                  {role.points.map((point) => (
-                    <li>{point}</li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+    <section class="section" aria-labelledby="work-title">
+      <div class="section-head">
+        <h2 class="section-title" id="work-title">{t.cv.work}</h2>
+      </div>
+      <RoleTable rows={roles} />
     </section>
 
     <section class="section" aria-labelledby="education-title">
-      <h2 class="section-title" id="education-title">{t.cv.education}</h2>
-      <ul class="roles">
-        {
-          resume.schools.map((school) => (
-            <li class="role">
-              <span class="role__period mono">
-                {school.start} – {school.end}
-              </span>
-              <div>
-                <span class="role__org">
-                  <a href={school.link} rel="noopener">
-                    {school.school}
-                  </a>
-                </span>
-                <p class="role__meta">
-                  <strong>{school.degree}</strong>
-                  {`, ${school.location}`}
-                </p>
-                <ul class="role__points">
-                  {school.points.map((point) => (
-                    <li>{point}</li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="section-head">
+        <h2 class="section-title" id="education-title">{t.cv.education}</h2>
+      </div>
+      <RoleTable rows={schools} />
     </section>
 
     <section class="section" aria-labelledby="skills-title">
-      <h2 class="section-title" id="skills-title">{t.cv.skills}</h2>
-      <dl class="skills">
-        {
-          resume.skills.map((group) => (
-            <div class="skill-group">
-              <dt>{group.label}</dt>
-              <dd>{group.items.join(', ')}</dd>
-            </div>
-          ))
-        }
-      </dl>
+      <div class="section-head">
+        <h2 class="section-title" id="skills-title">{t.cv.skills}</h2>
+      </div>
+      <table class="tbl skills">
+        <tbody>
+          {
+            resume.skills.map((group) => (
+              <tr>
+                <th scope="row">{group.label}</th>
+                <td>{group.items.join(', ')}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </section>
   </div>
 </BaseLayout>

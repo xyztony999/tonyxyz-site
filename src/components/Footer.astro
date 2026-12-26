@@ -1,5 +1,4 @@
 ---
-import Seal from './Seal.astro';
 import beianEmblem from '../assets/beian-emblem.png';
 import { FILING, PERSON } from '../config/site';
 import { locale } from '../lib/locale';
@@ -14,7 +13,6 @@ const urls: Record<string, string> = { github: PERSON.github, gitee: PERSON.gite
 <footer class="site-footer">
   <div class="page footer-grid">
     <div class="footer-id">
-      <Seal size={56} />
       <p class="footer-id__name">{name}</p>
       <a class="footer-id__email" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
     </div>

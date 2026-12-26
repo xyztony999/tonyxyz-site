@@ -2,6 +2,7 @@
 import '@fontsource-variable/golos-text';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import notoSansScSubset from '../assets/fonts/noto-sans-sc-subset.woff2';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { LOCALES, PERSON } from '../config/site';
@@ -51,8 +52,10 @@ const t = ui[locale];
     <link rel="icon" type="image/png" sizes="32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f1" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151819" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12202b" />
+    {/* 中文网页字体整页都要用，提前开始下载；英文版只有零星几个汉字，不预加载 */}
+    {locale === 'zh' && <link rel="preload" href={notoSansScSubset} as="font" type="font/woff2" crossorigin />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={name} />

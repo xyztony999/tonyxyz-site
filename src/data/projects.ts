@@ -18,7 +18,7 @@ export interface ProjectFacts {
   /** 标题旁的别名，按语言给：项目自己的另一个语言的名字 */
   alias?: Partial<Record<'en' | 'zh', string>>;
   /**
-   * 一句话介绍，台账每行和详情页标题下方都用它。
+   * 一句话介绍，项目表的「说明」列和详情页标题下方都用它。
    * 照抄各项目自己 README 的开头或 GitHub 仓库简介，不在这里另写；
    * 没有 README.en.md 的项目（adbdeck、devswitch、deck-loop、debate-timer）的英文按原意直译。
    */
@@ -26,7 +26,7 @@ export interface ProjectFacts {
   category: Category;
   /** 同一分类内的排序，数字小的在前 */
   order: number;
-  /** 台账右列的技术栈短标签，2 个以内 */
+  /** 项目表「技术栈」列里的短标签，2 个以内 */
   stack: [string, string] | [string];
   /** 详情页规格表里的完整技术栈，一行 */
   builtWith: string;

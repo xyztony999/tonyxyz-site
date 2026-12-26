@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- 分享图（Open Graph）模板，由 scripts/build-icons.mjs 渲染成 public/og-en.png / og-zh.png。不是站点页面。
-     渲染时会替换 __LANG__、__SEAL_PATH__、__FONT_URL__ 三个占位符。 -->
+     版式是首页名片块的放大版：印章和名字在左，四行事实在右，不放任何别的话。
+     渲染时会替换 __LANG__、__SEAL_PATH__、__FONT_URL__、__CJK_FONT_URL__ 四个占位符。 -->
 <html lang="__LANG__">
   <head>
     <meta charset="utf-8" />
@@ -11,12 +12,19 @@
         font-weight: 400 900;
         font-display: block;
       }
+      @font-face {
+        font-family: 'Noto Sans SC Subset';
+        src: url('__CJK_FONT_URL__') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
       :root {
-        --paper: #f3f5f1;
-        --ink: #171c1a;
-        --ink-3: #5d6863;
-        --rule-strong: #b7c0b8;
-        --seal: #b8321c;
+        --paper: #f6f6f3;
+        --paper-2: #e8eae5;
+        --ink: #14171a;
+        --rule: #b9bdb8;
+        --rule-strong: #14171a;
+        --seal: #c8321c;
       }
       html,
       body {
@@ -26,105 +34,105 @@
         overflow: hidden;
         background: var(--paper);
         color: var(--ink);
-        font-family: 'Golos Text Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+        font-family: 'Golos Text Variable', 'Noto Sans SC Subset', 'Microsoft YaHei', 'PingFang SC', sans-serif;
       }
       .frame {
         box-sizing: border-box;
+        width: 1200px;
         height: 630px;
-        padding: 56px 64px 48px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-      .top {
         display: flex;
         align-items: center;
-        gap: 22px;
+        padding: 0 64px;
       }
-      .seal {
-        width: 76px;
-        height: 76px;
-        color: var(--seal);
-        flex: none;
+      .block {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        border: 2px solid var(--rule-strong);
       }
       .name {
-        font-size: 30px;
-        font-weight: 700;
-        line-height: 1.2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 26px;
+        padding: 44px 48px;
+        border-right: 2px solid var(--rule-strong);
       }
-      .role {
-        margin-top: 4px;
-        color: var(--ink-3);
-        font-size: 18px;
-        font-weight: 500;
+      .seal {
+        width: 96px;
+        height: 96px;
       }
       h1 {
         margin: 0;
-        max-width: 17em;
-        font-size: 52px;
+        font-size: 84px;
         font-weight: 700;
-        line-height: 1.14;
+        line-height: 1.05;
         letter-spacing: -0.02em;
       }
       html[lang^='zh'] h1 {
-        font-size: 50px;
-        line-height: 1.3;
+        line-height: 1.15;
         letter-spacing: 0;
       }
-      .ledger {
-        border-top: 1px solid var(--rule-strong);
-        padding-top: 18px;
+      dl {
+        margin: 0;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px 40px;
-        font-size: 17px;
+        grid-template-columns: 170px 1fr;
       }
-      .ledger span {
-        color: var(--ink-3);
-        font-weight: 500;
+      dt,
+      dd {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        padding: 22px 24px;
+        border-bottom: 1px solid var(--rule);
+        font-size: 25px;
       }
-      .ledger strong {
-        color: var(--ink);
+      dt {
+        background: var(--paper-2);
+        border-right: 1px solid var(--rule);
         font-weight: 600;
       }
-      .ledger .zh {
-        display: none;
+      dd {
+        font-variant-numeric: tabular-nums;
       }
-      html[lang^='zh'] .ledger .en {
-        display: none;
-      }
-      html[lang^='zh'] .ledger .zh {
-        display: inline;
+      dt:last-of-type,
+      dd:last-of-type {
+        border-bottom: 0;
       }
     </style>
   </head>
   <body>
     <div class="frame">
-      <div class="top">
-        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
-          <rect width="100" height="100" rx="12" fill="currentColor"></rect>
-          <path d="__SEAL_PATH__" fill="#f3f5f1"></path>
-        </svg>
-        <div>
-          <div class="name" id="name">Xinyi Zhang</div>
-          <div class="role" id="role">Software engineer, Beijing</div>
+      <div class="block">
+        <div class="name">
+          <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+            <rect width="100" height="100" rx="12" fill="#c8321c"></rect>
+            <path d="__SEAL_PATH__" fill="#f6f6f3"></path>
+          </svg>
+          <h1 id="name">Xinyi Zhang</h1>
         </div>
-      </div>
-
-      <h1 id="headline">Software engineer in Beijing, building small, self-contained tools for developers.</h1>
-
-      <div class="ledger">
-        <div><strong>dougong</strong> <span class="en">server panel</span><span class="zh">服务器面板</span></div>
-        <div><strong>TinyPost</strong> <span class="en">local API client</span><span class="zh">本地 API 客户端</span></div>
-        <div><strong>DevToolbox</strong> <span class="en">runtimes and Git identity</span><span class="zh">运行时与 Git 身份</span></div>
+        <dl>
+          <dt id="role-label">Role</dt>
+          <dd id="role">Software engineer</dd>
+          <dt id="location-label">Based in</dt>
+          <dd id="location">Beijing</dd>
+          <dt id="email-label">Email</dt>
+          <dd>hi@tonyxyz.com</dd>
+          <dt>GitHub</dt>
+          <dd>xyztony999</dd>
+        </dl>
       </div>
     </div>
 
     <script>
+      // 文案和站点界面上一一对应（src/i18n/ui.ts 的 home、src/config/site.ts 的 PERSON）
       if (document.documentElement.lang.startsWith('zh')) {
         document.getElementById('name').textContent = '张心一';
-        document.getElementById('role').textContent = '软件开发工程师，北京';
-        document.getElementById('headline').textContent = '软件开发工程师，坐标北京，为开发者做一些小而自洽的工具。';
+        document.getElementById('role-label').textContent = '职业';
+        document.getElementById('role').textContent = '软件开发工程师';
+        document.getElementById('location-label').textContent = '所在地';
+        document.getElementById('location').textContent = '北京';
+        document.getElementById('email-label').textContent = '邮箱';
       }
     </script>
   </body>

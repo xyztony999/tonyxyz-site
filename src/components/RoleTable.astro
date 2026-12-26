@@ -1,0 +1,54 @@
+---
+/** 经历表的一行。工作经历和学历是同一种形状：一段时间 + 一个机构 + 一个头衔 */
+export interface RoleRow {
+  /** 起止时间，沿用简历的写法：YYYY.MM */
+  start: string;
+  end: string;
+  org: string;
+  /** 机构的官网 */
+  href?: string;
+  title: string;
+  location?: string;
+  note?: string;
+  points?: string[];
+}
+
+interface Props {
+  rows: RoleRow[];
+  /** 只列时间段、机构和职位，不展开备注与要点（首页用） */
+  compact?: boolean;
+}
+
+const { rows, compact = false } = Astro.props;
+---
+
+<table class="tbl cv">
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <th scope="row" class="cv__period num">
+            {row.start} – {row.end}
+          </th>
+          <td>
+            <span class="cv__org">
+              {row.href ? <a href={row.href} rel="noopener">{row.org}</a> : row.org}
+            </span>
+            <p class="cv__meta">
+              <strong>{row.title}</strong>
+              {row.location && `, ${row.location}`}
+            </p>
+            {!compact && row.note && <p class="cv__note">{row.note}</p>}
+            {!compact && row.points && (
+              <ul class="cv__points">
+                {row.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            )}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

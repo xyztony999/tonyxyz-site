@@ -1,0 +1,55 @@
+---
+import { ui } from '../i18n/ui';
+import { locale, routes } from '../lib/locale';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  /** 表里的分组；带 label 的组在最前面多一行分组标题 */
+  rows: Array<{ label?: string; projects: Project[] }>;
+}
+
+const { rows } = Astro.props;
+const t = ui[locale];
+---
+
+<table class="tbl projects">
+  <colgroup>
+    <col style="width: 29%" />
+    <col />
+    <col style="width: 20%" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th scope="col">{t.projects.table.name}</th>
+      <th scope="col">{t.projects.table.description}</th>
+      <th scope="col">{t.projects.table.stack}</th>
+    </tr>
+  </thead>
+  {
+    rows.map((row) => (
+      <tbody>
+        {row.label && (
+          <tr class="projects__group">
+            <th scope="rowgroup" colspan="3">
+              {row.label}
+            </th>
+          </tr>
+        )}
+        {row.projects.map((project) => {
+          // 别名和说明是同一句话时只写一遍（AI Project Engine 的中文名就是它的说明）
+          const alias = project.alias?.[locale] === project.description[locale] ? undefined : project.alias?.[locale];
+          return (
+            <tr>
+              <td class="projects__name">
+                <a href={routes.project(project.slug)}>{project.name}</a>
+                {alias && <span class="projects__alias">{alias}</span>}
+              </td>
+              <td class="projects__desc">{project.description[locale]}</td>
+              <td class="projects__stack">{project.stack.join(', ')}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    ))
+  }
+</table>

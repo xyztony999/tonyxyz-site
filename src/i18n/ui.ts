@@ -9,11 +9,13 @@ import type { Locale } from '../config/site';
 export interface UI {
   nav: { projects: string; experience: string; skip: string };
   actions: { theme: string; github: string; seal: string };
-  home: { role: string };
+  /** 首页名片块：四行参数，标签和值各一项。职业与地点和站点标题、简历里当前工作的地点一致 */
+  home: { roleLabel: string; role: string; locationLabel: string; location: string; emailLabel: string; githubLabel: string };
   projects: {
     title: string;
     description: string;
     categories: Record<Category, string>;
+    table: { name: string; description: string; stack: string };
     website: string;
     repo: string;
     mirror: string;
@@ -33,11 +35,12 @@ export const ui: Record<Locale, UI> = {
   en: {
     nav: { projects: 'Projects', experience: 'Experience', skip: 'Skip to content' },
     actions: { theme: 'Switch between light and dark theme', github: 'GitHub profile', seal: 'Seal mark with the character 张' },
-    home: { role: 'Software engineer in Beijing' },
+    home: { roleLabel: 'Role', role: 'Software engineer', locationLabel: 'Based in', location: 'Beijing', emailLabel: 'Email', githubLabel: 'GitHub' },
     projects: {
       title: 'Projects',
       description: 'Projects by Xinyi Zhang',
       categories: { desktop: 'Desktop tools', server: 'Server and self-hosted', ai: 'AI workflows', web: 'Web and devices' },
+      table: { name: 'Project', description: 'Description', stack: 'Stack' },
       website: 'Website',
       repo: 'GitHub',
       mirror: 'Gitee mirror',
@@ -51,7 +54,7 @@ export const ui: Record<Locale, UI> = {
         platforms: 'Runs on',
         license: 'License',
         release: 'Release',
-        updated: 'Last update',
+        updated: 'Updated',
         repository: 'Repository',
       },
     },
@@ -68,11 +71,12 @@ export const ui: Record<Locale, UI> = {
   zh: {
     nav: { projects: '项目', experience: '经历', skip: '跳到正文' },
     actions: { theme: '切换明暗主题', github: 'GitHub 主页', seal: '「张」字印章' },
-    home: { role: '软件开发工程师，北京' },
+    home: { roleLabel: '职业', role: '软件开发工程师', locationLabel: '所在地', location: '北京', emailLabel: '邮箱', githubLabel: 'GitHub' },
     projects: {
       title: '项目',
       description: '张心一的个人项目',
       categories: { desktop: '桌面工具', server: '服务端与自托管', ai: 'AI 工作流', web: '网页与设备' },
+      table: { name: '名称', description: '说明', stack: '技术栈' },
       website: '在线站点',
       repo: 'GitHub',
       mirror: 'Gitee 镜像',

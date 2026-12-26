@@ -21,13 +21,10 @@ interface Props {
   project: Project;
 }
 
-interface SpecItem {
+interface SpecRow {
   term: string;
   value?: string;
-  mono?: boolean;
   href?: string;
-  /** wide 占两列（内容长），full 占满一整行 */
-  span?: 'wide' | 'full';
 }
 
 const { project } = Astro.props;
@@ -46,15 +43,14 @@ const shots: Record<string, { image: ImageMetadata; alt: string }> = {
 };
 const shot = shots[project.slug];
 
-const items: SpecItem[] = [
-  { term: t.projects.spec.stack, value: project.builtWith, span: 'wide' },
+const spec: SpecRow[] = [
+  { term: t.projects.spec.stack, value: project.builtWith },
   { term: t.projects.spec.platforms, value: project.platforms.join(', ') },
   { term: t.projects.spec.license, value: project.license },
-  { term: t.projects.spec.release, value: project.version, mono: true },
-  { term: t.projects.spec.updated, value: project.updated, mono: true },
-  { term: t.projects.spec.repository, value: project.repo.replace(/^https?:\/\//, ''), href: project.repo, span: 'full' },
-];
-const spec = items.filter((item) => item.value);
+  { term: t.projects.spec.release, value: project.version },
+  { term: t.projects.spec.updated, value: project.updated },
+  { term: t.projects.spec.repository, value: project.repo.replace(/^https?:\/\//, ''), href: project.repo },
+].filter((row) => row.value);
 ---
 
 <BaseLayout path={routes.project(project.slug)} title={project.name} description={summary}>
@@ -86,58 +82,60 @@ const spec = items.filter((item) => item.value);
       </div>
     </header>
 
-    <section class="section section--flush">
-      <dl class="spec">
+    <div class="project">
+      <aside class="project__aside">
+        <table class="tbl spec num">
+          <tbody>
+            {
+              spec.map((row) => (
+                <tr>
+                  <th scope="row">{row.term}</th>
+                  <td>{row.href ? <a href={row.href} rel="noopener">{row.value}</a> : row.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </aside>
+
+      <div class="project__main">
+        <section aria-labelledby="highlights-title">
+          <div class="section-head">
+            <h2 class="section-title" id="highlights-title">{t.projects.highlights}</h2>
+          </div>
+          <ul class="highlights">
+            {highlights.map((item) => <li><InlineCode text={item} /></li>)}
+          </ul>
+        </section>
+
         {
-          spec.map((item) => (
-            <div class:list={['spec__item', { 'spec__item--wide': item.span === 'wide', 'spec__item--full': item.span === 'full' }]}>
-              <dt class="spec__term">{item.term}</dt>
-              <dd class:list={['spec__value', { mono: item.mono }]}>
-                {item.href ? <a href={item.href} rel="noopener">{item.value}</a> : item.value}
-              </dd>
-            </div>
-          ))
+          shot && (
+            <figure class="figure">
+              <Image src={shot.image} alt={shot.alt} widths={[480, 758]} sizes="(min-width: 480px) 416px, 100vw" />
+            </figure>
+          )
         }
-      </dl>
-    </section>
 
-    <section class="section">
-      <h2 class="section-title">{t.projects.highlights}</h2>
-      <ul class="highlights">
-        {highlights.map((item) => (
-          <li>
-            <span><InlineCode text={item} /></span>
-          </li>
-        ))}
-      </ul>
-    </section>
+        {
+          project.install && (
+            <section>
+              <div class="section-head">
+                <h2 class="section-title">{t.projects.quickStart}</h2>
+              </div>
+              {project.install.map((entry) => (
+                <CodeBlock label={entry.label} command={entry.command} copyLabel={t.copy.label} copyDone={t.copy.done} />
+              ))}
+            </section>
+          )
+        }
 
-    {
-      shot && (
-        <section class="section">
-          <figure class="figure figure--portrait">
-            <Image src={shot.image} alt={shot.alt} widths={[480, 758]} sizes="(min-width: 480px) 416px, 100vw" />
-          </figure>
+        <section class="prose">
+          <Content />
         </section>
-      )
-    }
+      </div>
+    </div>
 
-    {
-      project.install && (
-        <section class="section">
-          <h2 class="section-title section-title--spaced">{t.projects.quickStart}</h2>
-          {project.install.map((entry) => (
-            <CodeBlock label={entry.label} command={entry.command} copyLabel={t.copy.label} copyDone={t.copy.done} />
-          ))}
-        </section>
-      )
-    }
-
-    <section class="section prose">
-      <Content />
-    </section>
-
-    <nav class="section pager" aria-label={locale === 'zh' ? '项目导航' : 'Project navigation'}>
+    <nav class="pager" aria-label={locale === 'zh' ? '项目导航' : 'Project navigation'}>
       {
         previous && (
           <a class="pager__link" href={routes.project(previous.slug)} rel="prev">
