@@ -120,6 +120,9 @@ Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packag
 ## 三、日常
 
 - 改了内容推 `main`：英文版由 Cloudflare 自动发布到 Pages，中文版自动发布到 ECS。
+- 备案信息只在中文版页脚底部居中显示，改的地方有两处：号码和官方查询链接在 `src/config/site.ts` 的 `FILING`；
+  公安备案图标是 `src/assets/beian-emblem.png`（平台「备案号详情」页提供的原图，原样使用）。
+  换公安备案号时，链接里 `code=` 后面的数字要同步改，它是不含省份简称和「号」字的那一串。
 - Cloudreve 不受影响：它一直运行在 `cloud.tonyxyz.cn`。
 
 ## 四、踩过的坑

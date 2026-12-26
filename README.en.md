@@ -60,7 +60,7 @@ deploy/                          release script, nginx config and deployment not
 
 - Work, education, skills: `src/data/cv.ts`.
 - Headlines, the About page, button labels: `src/i18n/ui.ts`.
-- Email, GitHub, Gitee, LinkedIn: `src/config/site.ts`.
+- Email, GitHub, Gitee, LinkedIn, and the filing numbers shown in the Chinese edition's footer: `src/config/site.ts`.
 
 ## Design
 

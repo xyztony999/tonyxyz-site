@@ -60,7 +60,7 @@ deploy/                          中文版发布脚本、nginx 配置、部署�
 
 - 工作经历、教育、技能：`src/data/cv.ts`。
 - 首页标题、关于页、按钮文字等：`src/i18n/ui.ts`。
-- 邮箱、GitHub、Gitee、LinkedIn：`src/config/site.ts`。
+- 邮箱、GitHub、Gitee、LinkedIn、备案号：`src/config/site.ts`。
 
 ## 设计
 

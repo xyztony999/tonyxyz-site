@@ -1,6 +1,7 @@
 ---
 import Seal from './Seal.astro';
-import { LOCALES, PERSON } from '../config/site';
+import beianEmblem from '../assets/beian-emblem.png';
+import { FILING, LOCALES, PERSON } from '../config/site';
 import { ui } from '../i18n/ui';
 import { locale, otherLocale } from '../lib/locale';
 
@@ -41,4 +42,15 @@ const urls: Record<string, string> = { github: PERSON.github, gitee: PERSON.gite
       <p>© {year} {name}</p>
     </div>
   </div>
+
+  {/* 备案信息只在中文版：部署在国内的站点按要求在首页底部中央位置标明备案号，并链接到官方查询系统 */}
+  {locale === 'zh' && (
+    <p class="page footer-filing">
+      <a href={FILING.icpUrl} rel="noopener">{FILING.icp}</a>
+      <a class="footer-filing__police" href={FILING.policeUrl} rel="noopener">
+        <img src={beianEmblem.src} width={beianEmblem.width} height={beianEmblem.height} alt="" />
+        {FILING.police}
+      </a>
+    </p>
+  )}
 </footer>

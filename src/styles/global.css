@@ -1131,6 +1131,34 @@ button {
   margin-top: 0.15rem;
 }
 
+/* 备案信息，只有中文版有：居中放在页脚最底部（监管要求标在首页底部中央位置） */
+.footer-filing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* 全局把 img 设成了块级，这里用行内弹性布局让图标和编号并排、垂直居中 */
+.footer-filing__police {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* 公安备案图标是平台提供的 20×20 原图，按原始尺寸显示才清晰 */
+.footer-filing__police img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* ---------- 404 ---------- */
 
 .not-found {
