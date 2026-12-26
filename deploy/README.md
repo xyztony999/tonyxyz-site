@@ -1,43 +1,67 @@
 # 部署说明
 
 日常发布是自动的：英文版由 Cloudflare Pages 的 Git 集成构建，中文版由 `.github/workflows/deploy-cn.yml` 发布到阿里云 ECS。
-本文记录两边的现状、第一次把域名切到新站的步骤，以及出问题时怎么办。
+本文记录两边的现状、把域名切到新站的做法，以及出问题时怎么办。
 
 ## 现状（2026-12-26）
 
 已经就位的：
 
 - 代码在 GitHub：`xyztony999/tonyxyz-site`，默认分支 `main`。
-- 英文版：Cloudflare Pages 项目 `tonyxyz` 已连接这个仓库，推 `main` 自动构建发布到 `tonyxyz.pages.dev`，不需要任何 secret。
-  **`tonyxyz.com` 还没有绑到这个项目上**，仍在指向 Google Sites。
+- 英文版：Cloudflare Pages 项目 `tonyxyz` 已连接这个仓库，推 `main` 自动构建发布，不需要任何 secret。
+  **`tonyxyz.com` 已于 2026-12-26 切换**：`www.tonyxyz.com` 和 `tonyxyz.com` 都绑在 Pages 项目上并已生效，正式地址是 `https://www.tonyxyz.com`。
 - 中文版：`deploy-cn` 工作流已跑通，构建产物发布在服务器的 `/www/wwwroot/tonyxyz.cn/releases/<时间戳>/`，
   `current` 符号链接指向最新一版。**nginx 还在用面板生成的默认配置**，所以 `tonyxyz.cn` 目前显示的是宝塔的默认首页。
 - `tonyxyz.cn` 的 DNS 在阿里云，解析到国内 ECS；服务器由宝塔面板管理，站点配置是 `/www/server/panel/vhost/nginx/html_tonyxyz.cn.conf`。
   证书（`tonyxyz.cn` + `www.tonyxyz.cn`，面板签发）在 `/www/server/panel/vhost/cert/tonyxyz.cn/`，续签由面板完成。
 - `cloud.tonyxyz.cn`（Cloudreve）是同一台服务器上的另一个站点，这里的所有操作都不涉及它。
 
-还差两步才正式上线，见下面两节：给 Pages 绑定 `tonyxyz.com`；把 `tonyxyz.cn` 的 nginx 配置换成新站的。
+还差一步才两个域名都上线：把 `tonyxyz.cn` 的 nginx 配置换成新站的（第二节）。另有一项可选的收尾：根域跳到 `www` 的规则（第一节）。
 
-## 一、英文版：把 tonyxyz.com 切到 Cloudflare Pages
+## 一、英文版：tonyxyz.com（已于 2026-12-26 切到 Cloudflare Pages）
 
-`tonyxyz.com` 的 DNS 托管在 Cloudflare。目前 `www` CNAME 到 `ghs.googlehosted.com`（Google Sites），根域有两条 A 记录并跳转到 `www`。
+`tonyxyz.com` 的 DNS 托管在 Cloudflare。切换做了三件事，都通过 API：
 
-1. Cloudflare 控制台 → Workers & Pages → `tonyxyz` → Custom domains → Set up a custom domain。
-   1. 先填 `www.tonyxyz.com`。Cloudflare 会提示现有 CNAME 将被替换，确认。
-   2. 再填 `tonyxyz.com`。根域现有的两条 A 记录会被替换成指向 Pages 的记录，确认。
-2. 验证：
+1. 给 Pages 项目 `tonyxyz` 添加自定义域名 `www.tonyxyz.com` 和 `tonyxyz.com`。经 API 添加时 Cloudflare 不会自动改 DNS，要自己改。
+2. 改 DNS。全程没有解析空窗（CNAME 用 PATCH 原地改；根域先删一条 A、再改另一条）：
 
-   ```sh
-   curl -sI https://www.tonyxyz.com/ | head -3      # HTTP/2 200
-   curl -sI https://tonyxyz.com/ | head -3          # 301 到 https://www.tonyxyz.com/
-   curl -s https://www.tonyxyz.com/ | grep -o '<title>[^<]*'
-   ```
+   | 记录 | 原来 | 现在 |
+   | --- | --- | --- |
+   | `CNAME www.tonyxyz.com` | `ghs.googlehosted.com`（Google Sites） | `tonyxyz.pages.dev` |
+   | `A tonyxyz.com` × 2 | `198.185.159.144`、`198.185.159.145` | 删除，换成 `CNAME tonyxyz.com → tonyxyz.pages.dev` |
 
-   站点的正式地址是 `www.tonyxyz.com`（与旧站一致，canonical 也指向它）。如果根域没有自动跳到 `www`：
-   Cloudflare → tonyxyz.com → Rules → Redirect Rules → Create rule，When：`Hostname` equals `tonyxyz.com`；
-   Then：URL redirect，301，Expression editor 里填 `concat("https://www.tonyxyz.com", http.request.uri.path)`，勾选 Preserve query string。
-3. 回退：在 Cloudflare DNS 里把 `www` 的 CNAME 改回 `ghs.googlehosted.com`、恢复根域的两条 A 记录即可（Pages 里的自定义域名可以留着）。
-4. 收尾（可选）：旧站仍可通过 `sites.google.com/view/…` 访问；确认新站没问题后，在 Google Sites → 设置 → 自定义域名 里解除绑定。
+   MX（Cloudflare Email Routing）和 SPF 的 TXT 记录没有动，邮件不受影响。三条记录都保持代理开启（橙云）。
+3. 两个域名的证书由 Cloudflare 自动签发，几分钟内生效。
+
+验证（2026-12-26 已通过）：
+
+```sh
+curl -sI https://www.tonyxyz.com/ | head -3      # HTTP/2 200
+curl -s https://www.tonyxyz.com/ | grep -o '<title>[^<]*'
+```
+
+**可选的收尾：根域跳到 `www`。** 现在 `https://tonyxyz.com/` 直接出页面，页面的 canonical 指向 `www`，搜索引擎不会当成重复内容；
+旧站是 301 到 `www` 的。要恢复成跳转，需要建一条 Redirect Rule。它要求的权限是 Zone → Single Redirect → Edit，
+当时用的 API 授权没有这个权限（返回 10405），所以在控制台里建：
+
+Cloudflare → tonyxyz.com → Rules → Redirect Rules → Create rule
+
+- Rule name：`tonyxyz.com → www.tonyxyz.com`
+- If … Custom filter expression，点 Edit expression 粘贴：
+
+  ```
+  (http.host eq "tonyxyz.com" and not starts_with(http.request.uri.path, "/.well-known/acme-challenge/") and not starts_with(http.request.uri.path, "/.well-known/pki-validation/"))
+  ```
+
+  两个 `/.well-known/` 排除项是给证书验证留的路，免得影响续签。
+- Then … URL redirect：Type 选 **Dynamic**，Status code `301`，Target URL 填
+  `concat("https://www.tonyxyz.com", http.request.uri.path)`，勾选 Preserve query string。
+- Deploy。之后 `curl -sI https://tonyxyz.com/ | head -3` 应当返回 301 到 `https://www.tonyxyz.com/`。
+
+回退：在 Cloudflare DNS 里把 `www` 的 CNAME 改回 `ghs.googlehosted.com`；删掉根域的 CNAME，恢复两条 A 记录
+（`198.185.159.144`、`198.185.159.145`，代理开启）。Pages 项目里的两个自定义域名可以留着，不影响别的。
+
+收尾（可选）：旧站仍可通过 `sites.google.com/view/…` 访问；确认新站没问题后，在 Google Sites → 设置 → 自定义域名 里解除绑定。
 
 构建设置（已配置，备查）：Build command `pnpm run build:en`，Build output directory `dist/en`，Root directory `/`。
 Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packageManager`。其他分支和 PR 各有一个预览地址。
@@ -108,6 +132,7 @@ Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packag
   pnpm 12 会把它自己的版本钉记进 `pnpm-lock.yaml` 开头的启动文档（`packageManagerDependencies`）。
   本机的全局配置如果是 `pmOnFail=ignore`，普通的 `pnpm install` 不会更新这一段。重新生成锁文件时带上覆盖参数：
   `pnpm install --config.pm-on-fail=download`，然后提交锁文件。注意 pnpm 12 会把 `pnpm run <脚本> -- 参数` 里的 `--` 原样传给脚本，传参数时不需要写 `--`。
+- **经 API 给 Pages 项目添加自定义域名不会自动改 DNS**：记录要自己改（上面第一节记了改法），不然域名状态一直停在 pending。
 - **面板的证书续签依赖站点根目录**：验证文件写在 `/www/wwwroot/tonyxyz.cn/.well-known/acme-challenge/`，
   面板的 lua 规则按 nginx 的 `root` 去读。所以新配置没有改 `root`，站点文件是在 `location /` 里单独指向 `current` 的。
 - **面板默认的静态资源规则会接管 js/css/图片**：那两条规则用的是面板的 `root`，而且会把 HTML 缓存 12 小时。
