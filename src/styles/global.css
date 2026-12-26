@@ -236,7 +236,8 @@ button {
     'brand . actions'
     'nav nav nav';
   align-items: center;
-  gap: 0.25rem 1.5rem;
+  /* 列间距随宽度收缩：窄屏上英文版的品牌名较长，固定 1.5rem 会把右侧按钮挤到屏幕边上 */
+  gap: 0.25rem clamp(0.75rem, 3vw, 1.5rem);
   padding-block: 0.7rem;
 }
 
@@ -269,8 +270,14 @@ button {
   white-space: nowrap;
 }
 
-.nav {
+/* 直接参与网格的是包着列表的 <nav>，不是 .nav 本身。
+   min-width: 0 让窄屏下它允许比内容窄，列表自己横向滚动 */
+.site-header__inner > nav {
   grid-area: nav;
+  min-width: 0;
+}
+
+.nav {
   display: flex;
   gap: 0.25rem;
   list-style: none;
@@ -321,6 +328,7 @@ button {
   color: var(--ink-2);
   font-weight: 600;
   font-size: var(--text-sm);
+  white-space: nowrap;
   text-decoration: none;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
