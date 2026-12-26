@@ -39,7 +39,8 @@ export const cv: Record<Locale, CV> = {
     roles: [
       {
         id: 'greatwall',
-        org: 'Beijing Great Wall E-Commerce Co., Ltd.',
+        // 英文名按字面直译，后面括注中文原名，方便核对
+        org: 'Beijing Great Wall E-Commerce Co., Ltd. (北京长城电子商务有限公司)',
         title: 'Assistant Java Engineer',
         start: '2026.05',
         end: '2026.09',
@@ -85,6 +86,21 @@ export const cv: Record<Locale, CV> = {
         points: [
           'Built the lookup_product product query service end to end in FastAPI: a local MySQL cache, BarcodeLookup and UPCItemDB as fallback sources, and one error-handling path that keeps the service up when upstream APIs rate-limit or fail.',
           'Designed the barcode normalisation and ISBN exclusion rules, so malformed requests are rejected before they reach the data layer.',
+        ],
+      },
+      {
+        // 这一段不在简历里，来自旧个人站（英文原文照搬，只把动名词改成了过去式）；结束时间由本人确认
+        id: 'china-telecom',
+        org: 'China Telecom (Canada)',
+        title: 'Business Development Specialist, intern (hybrid)',
+        start: '2023.05',
+        end: '2025.07',
+        location: 'Canada',
+        points: [
+          'Assisted the regional manager in promoting CTA’s mobile business on local campuses and in local Chinese communities.',
+          'Built strategic relationships with Chinese student organizations.',
+          'Assisted regional managers in promoting, planning and executing on- and off-campus events.',
+          'Increased brand awareness through unique promotions, and networked with peers on and offline.',
         ],
       },
       {
@@ -196,6 +212,21 @@ export const cv: Record<Locale, CV> = {
         points: [
           '参与端到端 FastAPI 商品查询服务（lookup_product）搭建：完成本地 MySQL 缓存集成，对接 BarcodeLookup / UPCItemDB 作为备用数据源，搭建统一错误处理机制，在上游 API 限流或故障场景下保障服务稳定性。',
           '参与设计条码标准化与 ISBN 排除校验规则，在畸形请求抵达数据层前完成拦截，减少无效数据查询请求。',
+        ],
+      },
+      {
+        // 这一段不在简历里，来自旧个人站，中文是按旧站英文原文翻译的；结束时间由本人确认
+        id: 'china-telecom',
+        org: '中国电信（加拿大）',
+        title: '商务拓展实习生（混合办公）',
+        start: '2023.05',
+        end: '2025.07',
+        location: '加拿大',
+        points: [
+          '协助区域经理在本地校园和华人社区推广 CTA 的移动业务。',
+          '与中国学生组织建立合作关系。',
+          '协助区域经理策划并执行校内校外的活动。',
+          '通过有特色的推广活动提升品牌认知度，并在网上和线下与同行建立联系。',
         ],
       },
       {
