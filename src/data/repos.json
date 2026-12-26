@@ -1,27 +1,23 @@
 {
   "dougong": {
     "repo": "xyztony999/dougong",
-    "pushedAt": "2026-12-24T08:15:31Z"
+    "pushedAt": "2026-12-26T13:28:16Z",
+    "version": "v0.8.2"
   },
   "tinypost": {
     "repo": "xyztony999/TinyPost",
-    "pushedAt": "2026-12-25T14:42:12Z"
+    "pushedAt": "2026-12-25T14:42:12Z",
+    "version": "v0.4.0"
   },
   "dev-toolbox": {
     "repo": "xyztony999/dev-toolbox",
-    "pushedAt": "2026-12-25T15:01:20Z"
+    "pushedAt": "2026-12-25T15:01:20Z",
+    "version": "v0.2.2"
   },
   "adbdeck": {
     "repo": "xyztony999/adbdeck",
-    "pushedAt": "2026-12-24T08:15:41Z"
-  },
-  "devswitch": {
-    "repo": "xyztony999/devswitch",
-    "pushedAt": "2026-12-24T08:14:39Z"
-  },
-  "gitid": {
-    "repo": "xyztony999/gitid",
-    "pushedAt": "2026-12-24T08:15:08Z"
+    "pushedAt": "2026-12-24T08:15:41Z",
+    "version": "v0.2.0"
   },
   "nim-proxy": {
     "repo": "xyztony999/nim-proxy",
@@ -33,15 +29,17 @@
   },
   "deck-loop": {
     "repo": "xyztony999/deck-loop",
-    "pushedAt": "2026-12-24T08:22:56Z"
+    "pushedAt": "2026-12-26T13:17:38Z",
+    "version": "v0.2.5"
   },
   "ai-project-engine": {
     "repo": "xyztony999/ai-project-engine",
-    "pushedAt": "2026-12-25T14:50:41Z"
+    "pushedAt": "2026-12-26T07:55:47Z",
+    "version": "client-v1.2612.3.2"
   },
   "debate-timer": {
     "repo": "xyztony999/debateTimer",
-    "pushedAt": "2026-12-22T04:44:35Z"
+    "pushedAt": "2026-12-26T02:42:28Z"
   },
   "kindle-calendar": {
     "repo": "xyztony999/kindle-calendar",

@@ -20,7 +20,8 @@ export interface ProjectFacts {
   /**
    * 一句话介绍，项目表的「说明」列和详情页标题下方都用它。
    * 照抄各项目自己 README 的开头或 GitHub 仓库简介，不在这里另写；
-   * 没有 README.en.md 的项目（adbdeck、devswitch、deck-loop、debate-timer）的英文按原意直译。
+   * 只有中文 README 的项目（TinyPost、adbdeck、deck-loop、debate-timer、unigate）英文按原意直译，
+   * nim-proxy 的英文用 GitHub 仓库简介。改写前先对照仓库的 README。
    */
   description: Record<'en' | 'zh', string>;
   category: Category;
@@ -33,7 +34,7 @@ export interface ProjectFacts {
   /** 运行在哪里 */
   platforms: string[];
   license?: string;
-  version?: string;
+  // 版本号不在这里写：详情页显示 GitHub 上最新 Release 的 tag，由 pnpm sync:repos 取回缓存在 src/data/repos.json
   repo: string;
   /** 国内镜像仓库（目前只有 Gitee），中文版会一并展示 */
   mirror?: string;
@@ -60,7 +61,6 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'Go 1.26, Vue 3, TypeScript, Naive UI, SQLite, gin, lego, Docker',
     platforms: ['Linux'],
     license: 'GPL-3.0',
-    version: 'v0.8.1',
     repo: 'https://github.com/xyztony999/dougong',
     install: [
       {
@@ -82,7 +82,6 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'C#, .NET 8, WinUI 3, Avalonia UI, SQLite, xUnit, FlaUI, NSIS',
     platforms: ['Windows', 'Linux'],
     license: 'MIT',
-    version: 'v0.4.0',
     repo: 'https://github.com/xyztony999/TinyPost',
     website: 'https://tinypost.tonyxyz.com',
   },
@@ -99,7 +98,6 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'Go, C#, WinUI 3, Avalonia, Inno Setup',
     platforms: ['Windows', 'Linux'],
     license: 'MIT',
-    version: 'v0.2.2',
     repo: 'https://github.com/xyztony999/dev-toolbox',
     website: 'https://dev-toolbox.tonyxyz.com',
   },
@@ -113,38 +111,7 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'TypeScript, Node.js, C#, WinUI 3, .NET 8, MCP, zod, vitest',
     platforms: ['Windows'],
     license: 'MIT',
-    version: 'v0.2.0',
     repo: 'https://github.com/xyztony999/adbdeck',
-  },
-  {
-    slug: 'devswitch',
-    name: 'DevSwitch',
-    description: {
-      zh: '跨 Windows / Linux 的 Node / npm / Java / Maven / Gradle 版本管理器',
-      en: 'Node / npm / Java / Maven / Gradle version manager for Windows and Linux',
-    },
-    category: 'desktop',
-    order: 4,
-    stack: ['Go', 'Vue 3'],
-    builtWith: 'Go, Vue 3, Naive UI, webview, Inno Setup',
-    platforms: ['Windows', 'Linux'],
-    license: 'MIT',
-    version: 'v2.3.2',
-    repo: 'https://github.com/xyztony999/devswitch',
-  },
-  {
-    slug: 'gitid',
-    name: 'gitid',
-    description: { zh: 'Git 多身份管理器', en: 'Git identity manager' },
-    category: 'desktop',
-    order: 5,
-    stack: ['Node.js', 'Vue 3'],
-    builtWith: 'Node.js, Electron, Vue 3, Ant Design Vue, electron-builder',
-    platforms: ['Windows', 'Linux'],
-    license: 'MIT',
-    version: 'v0.2.1',
-    repo: 'https://github.com/xyztony999/gitid',
-    mirror: 'https://gitee.com/xyztony999/gitid',
   },
   {
     slug: 'nim-proxy',
@@ -159,14 +126,13 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'Python 3.12, FastAPI, Pydantic v2, httpx, React 19, MUI, SQLite, Cloudflare D1',
     platforms: ['Linux', 'Cloudflare Workers'],
     license: 'MIT',
-    version: 'v1.0.0',
     repo: 'https://github.com/xyztony999/nim-proxy',
   },
   {
     slug: 'unigate',
     name: 'UniGate',
     description: {
-      zh: '面向大学新生与家长见面会的报名、同行组检票和入场统计系统',
+      zh: '面向大学新生与家长见面会的报名、同行组检票和统计系统',
       en: 'Event registration, group check-in and attendance statistics',
     },
     category: 'server',
@@ -187,7 +153,6 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'TypeScript, NestJS 10, TypeORM, PostgreSQL, Vue 3, Ant Design Vue, MCP, Playwright, pptxgenjs',
     platforms: ['Node.js', 'Web'],
     license: 'AGPL-3.0',
-    version: 'v0.2.5',
     repo: 'https://github.com/xyztony999/deck-loop',
     install: [
       {
@@ -207,7 +172,6 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'Node.js, C#, WinUI 3, VitePress, GitHub Actions',
     platforms: ['Node.js', 'Windows'],
     license: 'MIT',
-    version: 'v1.2612.2',
     repo: 'https://github.com/xyztony999/ai-project-engine',
     website: 'https://engine.tonyxyz.com',
   },
@@ -217,7 +181,7 @@ export const PROJECTS: ProjectFacts[] = [
     alias: { zh: '辩论赛计时器' },
     description: {
       zh: '开源的辩论赛计时工具：赛制可自由编排，支持大屏同步、远程控制、模板广场与比赛记录复盘',
-      en: 'Open-source debate timer: editable formats, big-screen sync, remote control',
+      en: 'Open-source debate timer: editable formats, big-screen sync, remote control, a template marketplace and match records for review',
     },
     category: 'web',
     order: 1,
@@ -225,7 +189,6 @@ export const PROJECTS: ProjectFacts[] = [
     builtWith: 'React 19, Vite 6, MUI, react-router, i18next, Bun, Express, MongoDB',
     platforms: ['Web'],
     license: 'MIT',
-    version: 'v0.1.0',
     repo: 'https://github.com/xyztony999/debateTimer',
     website: 'https://debatetimer.tonyxyz.com',
   },

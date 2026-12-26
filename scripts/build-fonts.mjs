@@ -9,8 +9,9 @@
 //   src/assets/fonts/chars.txt                   收录的字，一行
 //
 // 平时不需要运行。构建（scripts/build.mjs）会检查页面里有没有子集没收的字，有就报错并提示运行本脚本。
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
@@ -47,16 +48,34 @@ function stripComments(text, ext) {
     .replace(ext === '.md' ? /$^/ : /^[ \t]*\/\/.*$/gm, ' ');
 }
 
+async function download() {
+  mkdirSync(path.dirname(cacheFile), { recursive: true });
+  // Node 自带的 fetch 不读 https_proxy，直连不通时改用 curl：它认代理环境变量，Windows 10+ 也自带
+  try {
+    const res = await fetch(FONT_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    writeFileSync(cacheFile, Buffer.from(await res.arrayBuffer()));
+    return;
+  } catch (error) {
+    console.warn(`直连下载失败（${error.cause?.code ?? error.message}），改用 curl`);
+  }
+  const part = `${cacheFile}.part`;
+  const curl = spawnSync('curl', ['-fsSL', '--retry', '2', '-o', part, FONT_URL], { stdio: 'inherit' });
+  if (curl.status !== 0 || !existsSync(part)) {
+    rmSync(part, { force: true });
+    throw new Error('下载失败：也可以手动下载这个文件，再用 pnpm fonts <字体文件> 指定本地路径');
+  }
+  writeFileSync(cacheFile, readFileSync(part));
+  rmSync(part, { force: true });
+}
+
 async function loadFont() {
   const given = args[0];
   if (given) return readFileSync(path.resolve(given));
 
   if (!existsSync(cacheFile)) {
     console.log(`下载完整字体：${FONT_URL}`);
-    const res = await fetch(FONT_URL);
-    if (!res.ok) throw new Error(`下载失败：HTTP ${res.status}`);
-    mkdirSync(path.dirname(cacheFile), { recursive: true });
-    writeFileSync(cacheFile, Buffer.from(await res.arrayBuffer()));
+    await download();
   }
   const data = readFileSync(cacheFile);
   const sha = createHash('sha256').update(data).digest('hex');

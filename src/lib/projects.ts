@@ -6,10 +6,12 @@ import { locale } from './locale';
 
 export type ProjectEntry = CollectionEntry<'projects'>;
 
-const repos: Record<string, { repo: string; pushedAt?: string }> = reposJson;
+const repos: Record<string, { repo: string; version?: string; pushedAt?: string }> = reposJson;
 
 export interface Project extends ProjectFacts {
   text: ProjectEntry;
+  /** 最新 Release 的 tag（如 v0.8.2），来自 src/data/repos.json（pnpm sync:repos 刷新）；没有 Release 的项目没有这一项 */
+  version?: string;
   /** 「Dec 2026」/「2026年12月」，来自 src/data/repos.json（pnpm sync:repos 刷新） */
   updated?: string;
 }
@@ -27,8 +29,9 @@ function loadAll(): Promise<Project[]> {
       if (!text) {
         throw new Error(`缺少 ${facts.slug} 的 ${locale} 文案：src/content/projects/${facts.slug}/${locale}.md`);
       }
-      const pushedAt = repos[facts.slug]?.pushedAt;
-      return { ...facts, text, updated: pushedAt ? monthYear(pushedAt) : undefined };
+      const entry = repos[facts.slug];
+      const pushedAt = entry?.pushedAt;
+      return { ...facts, text, version: entry?.version, updated: pushedAt ? monthYear(pushedAt) : undefined };
     });
   })();
   return cache;

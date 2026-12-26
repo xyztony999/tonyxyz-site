@@ -33,7 +33,7 @@ astro.config.mjs                 一次只构建一种语言（SITE_LOCALE=en|zh
 src/config/site.ts               两个语言的域名、标题、描述，以及邮箱与社交链接
 src/data/
   projects.ts                    项目里不随语言变化的事实：仓库、版本、许可证、技术栈、安装命令；一句话介绍照抄各项目自己的 README
-  repos.json                     各仓库的最近推送时间，pnpm sync:repos 刷新
+  repos.json                     各仓库的最近推送时间和最新 Release 的版本号（详情页「当前版本」显示的就是它），pnpm sync:repos 刷新
   cv.ts                          工作经历、教育、技能（中英各一份）
 src/content/projects/<slug>/
   en.md / zh.md                  项目文案：frontmatter 是详情页的简介和功能列表，正文是技术实现
@@ -47,7 +47,7 @@ scripts/
   build.mjs                      分语言构建（package.json 里的 build / build:en / build:zh），构建后检查中文字体有没有缺字
   build-fonts.mjs                生成中文字体子集（pnpm fonts），见「中文字体」
   han.mjs                        字体脚本和构建检查共用的部分：哪些码位算中文、页面里有没有字表外的字
-  sync-repos.mjs                 从 GitHub 拉取最近推送时间写回 repos.json
+  sync-repos.mjs                 从 GitHub 拉取最近推送时间和最新 Release 的版本号写回 repos.json（没有 Release 的项目不写版本号）
   build-icons.mjs                由印章生成 favicon 和分享图（产物已提交，改印章、文案或配色时才需要跑，用 pnpm icons）
   og.html                        分享图的模板，版式和首页名片块一样
   make-nginx-conf.mjs            由宝塔面板生成的站点配置生成中文站的 nginx 配置 deploy/nginx-tonyxyz.cn.conf
@@ -58,7 +58,7 @@ deploy/                          中文版发布脚本、nginx 配置、部署�
 
 1. 在 `src/data/projects.ts` 加一条事实：`slug`、仓库地址、版本、许可证、技术栈，以及可选的在线站点和快速上手命令。一句话介绍（`description`）照抄项目自己 README 的开头，不另写。
 2. 新建 `src/content/projects/<slug>/en.md` 和 `zh.md`。缺少任何一种语言的文案，构建都会直接失败并指出缺的路径。
-3. 在 `src/data/repos.json` 加上 `"slug": { "repo": "owner/repo" }`，跑一次 `pnpm sync:repos` 取最近更新时间。GitHub 匿名访问每小时 60 次，够用；需要更高限额时设置 `GITHUB_TOKEN`。
+3. 在 `src/data/repos.json` 加上 `"slug": { "repo": "owner/repo" }`，跑一次 `pnpm sync:repos` 取最近更新时间和最新 Release 的版本号（没有 Release 的项目不显示版本）。GitHub 匿名访问每小时 60 次（每个仓库 2 次请求），不够时用 `GITHUB_TOKEN=$(gh auth token) pnpm sync:repos`。发新 Release 后也跑一次，站点只读缓存、构建时不联网。
 
 ## 改简历或页面文案
 
