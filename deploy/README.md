@@ -9,14 +9,15 @@
 
 - 代码在 GitHub：`xyztony999/tonyxyz-site`，默认分支 `main`。
 - 英文版：Cloudflare Pages 项目 `tonyxyz` 已连接这个仓库，推 `main` 自动构建发布，不需要任何 secret。
-  **`tonyxyz.com` 已于 2026-12-26 切换**：`www.tonyxyz.com` 和 `tonyxyz.com` 都绑在 Pages 项目上并已生效，正式地址是 `https://www.tonyxyz.com`。
+  **`tonyxyz.com` 已于 2026-12-26 切换**：`www.tonyxyz.com` 和 `tonyxyz.com` 都绑在 Pages 项目上并已生效，正式地址是 `https://www.tonyxyz.com`，根域 301 到它。
 - 中文版：`deploy-cn` 工作流已跑通，构建产物发布在服务器的 `/www/wwwroot/tonyxyz.cn/releases/<时间戳>/`，
-  `current` 符号链接指向最新一版。**nginx 还在用面板生成的默认配置**，所以 `tonyxyz.cn` 目前显示的是宝塔的默认首页。
+  `current` 符号链接指向最新一版。**`tonyxyz.cn` 已于 2026-12-26 切换**：nginx 站点配置换成了 `nginx-tonyxyz.cn.conf`，
+  原配置备份在同一目录：`html_tonyxyz.cn.conf.bak-20261226104721`。
 - `tonyxyz.cn` 的 DNS 在阿里云，解析到国内 ECS；服务器由宝塔面板管理，站点配置是 `/www/server/panel/vhost/nginx/html_tonyxyz.cn.conf`。
   证书（`tonyxyz.cn` + `www.tonyxyz.cn`，面板签发）在 `/www/server/panel/vhost/cert/tonyxyz.cn/`，续签由面板完成。
 - `cloud.tonyxyz.cn`（Cloudreve）是同一台服务器上的另一个站点，这里的所有操作都不涉及它。
 
-还差一步才两个域名都上线：把 `tonyxyz.cn` 的 nginx 配置换成新站的（第二节）。另有一项可选的收尾：根域跳到 `www` 的规则（第一节）。
+两个域名都已上线。下面两节记录切换时做了什么、怎么验证、怎么回退。
 
 ## 一、英文版：tonyxyz.com（已于 2026-12-26 切到 Cloudflare Pages）
 
@@ -40,23 +41,16 @@ curl -sI https://www.tonyxyz.com/ | head -3      # HTTP/2 200
 curl -s https://www.tonyxyz.com/ | grep -o '<title>[^<]*'
 ```
 
-**可选的收尾：根域跳到 `www`。** 现在 `https://tonyxyz.com/` 直接出页面，页面的 canonical 指向 `www`，搜索引擎不会当成重复内容；
-旧站是 301 到 `www` 的。要恢复成跳转，需要建一条 Redirect Rule。它要求的权限是 Zone → Single Redirect → Edit，
-当时用的 API 授权没有这个权限（返回 10405），所以在控制台里建：
+**根域跳到 `www`（已于 2026-12-26 配好）。** `https://tonyxyz.com/` 现在 301 到 `https://www.tonyxyz.com/…`，路径和查询串保留，和旧站一致。
+它是一条 Redirect Rule（Cloudflare → tonyxyz.com → Rules → Redirect Rules），要改或删都在那里。内容：
 
-Cloudflare → tonyxyz.com → Rules → Redirect Rules → Create rule
+- 表达式：`(http.host eq "tonyxyz.com" and not starts_with(http.request.uri.path, "/.well-known/acme-challenge/") and not starts_with(http.request.uri.path, "/.well-known/pki-validation/"))`
+  （两个 `/.well-known/` 排除项是给证书验证留的路，免得影响续签）
+- 动作：URL redirect，Type 选 Dynamic，Status code `301`，Target URL `concat("https://www.tonyxyz.com", http.request.uri.path)`，保留查询串。
 
-- Rule name：`tonyxyz.com → www.tonyxyz.com`
-- If … Custom filter expression，点 Edit expression 粘贴：
-
-  ```
-  (http.host eq "tonyxyz.com" and not starts_with(http.request.uri.path, "/.well-known/acme-challenge/") and not starts_with(http.request.uri.path, "/.well-known/pki-validation/"))
-  ```
-
-  两个 `/.well-known/` 排除项是给证书验证留的路，免得影响续签。
-- Then … URL redirect：Type 选 **Dynamic**，Status code `301`，Target URL 填
-  `concat("https://www.tonyxyz.com", http.request.uri.path)`，勾选 Preserve query string。
-- Deploy。之后 `curl -sI https://tonyxyz.com/ | head -3` 应当返回 301 到 `https://www.tonyxyz.com/`。
+用 API 重建时注意：`POST /zones/{zone_id}/rulesets/phases/http_request_dynamic_redirect/entrypoint` 会返回
+`10405 Method not allowed for this authentication scheme`，这**不是**缺权限，对同一个地址用 `PUT` 就行；
+规则里不要带 `logging`（那个字段只能用于 skip 动作，带了会报 20018）。
 
 回退：在 Cloudflare DNS 里把 `www` 的 CNAME 改回 `ghs.googlehosted.com`；删掉根域的 CNAME，恢复两条 A 记录
 （`198.185.159.144`、`198.185.159.145`，代理开启）。Pages 项目里的两个自定义域名可以留着，不影响别的。
@@ -66,9 +60,10 @@ Cloudflare → tonyxyz.com → Rules → Redirect Rules → Create rule
 构建设置（已配置，备查）：Build command `pnpm run build:en`，Build output directory `dist/en`，Root directory `/`。
 Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packageManager`。其他分支和 PR 各有一个预览地址。
 
-## 二、中文版：把 tonyxyz.cn 切到新站
+## 二、中文版：tonyxyz.cn（已于 2026-12-26 切到新站）
 
-前提都已满足：文件发布到了 `current`，证书已签发。要做的只是把宝塔里的站点配置换成 `nginx-tonyxyz.cn.conf`。
+切换就是把宝塔里的站点配置换成 `nginx-tonyxyz.cn.conf`。当时经 SSH 按下面的步骤做的：校验 → 备份 → 写入 → `nginx -t` → reload → 自检，
+任何一步不通过都会恢复备份。以后重装 SSL 或面板重写了配置、需要再做一次时，照着来即可。
 
 `nginx-tonyxyz.cn.conf` 是在面板生成的配置基础上改了三处得到的（www 跳到不带 www、两个安全响应头、站点内容的 location），
 其余逐字节不变，所以面板的 SSL、HTTP/2、HTTP/3、证书续签都不受影响。2026-12-26 已在这台服务器上用回环端口实测过：
@@ -93,6 +88,7 @@ Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packag
    ```
 
 4. 回退：把第 1 步的备份复制回原文件名，再在面板里保存一次（或 `nginx -t && nginx -s reload`）。
+   2026-12-26 切换前的备份是 `html_tonyxyz.cn.conf.bak-20261226104721`。
 5. 不要在面板里改这个站点的「缓存/过期时间」「运行目录」这类会重写配置的设置。万一改了，或以后重装 SSL 后配置被重写，
    重新生成一份再粘贴回去：
 
@@ -133,6 +129,7 @@ Node 版本取自 `.node-version`，pnpm 版本取自 `package.json` 的 `packag
   本机的全局配置如果是 `pmOnFail=ignore`，普通的 `pnpm install` 不会更新这一段。重新生成锁文件时带上覆盖参数：
   `pnpm install --config.pm-on-fail=download`，然后提交锁文件。注意 pnpm 12 会把 `pnpm run <脚本> -- 参数` 里的 `--` 原样传给脚本，传参数时不需要写 `--`。
 - **经 API 给 Pages 项目添加自定义域名不会自动改 DNS**：记录要自己改（上面第一节记了改法），不然域名状态一直停在 pending。
+- **Cloudflare 的 Rulesets API**：建 Redirect Rule 要对 phase entrypoint 用 `PUT`，`POST` 同一地址会被拒（10405），见第一节。
 - **面板的证书续签依赖站点根目录**：验证文件写在 `/www/wwwroot/tonyxyz.cn/.well-known/acme-challenge/`，
   面板的 lua 规则按 nginx 的 `root` 去读。所以新配置没有改 `root`，站点文件是在 `location /` 里单独指向 `current` 的。
 - **面板默认的静态资源规则会接管 js/css/图片**：那两条规则用的是面板的 `root`，而且会把 HTML 缓存 12 小时。
