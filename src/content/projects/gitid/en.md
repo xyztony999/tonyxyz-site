@@ -1,7 +1,5 @@
 ---
 lang: en
-tagline: >-
-  Keep personal and work Git identities apart, so a work email never lands on a personal repo.
 summary: >-
   gitid manages several Git identities (name, email, signing key and more) and applies one globally or to a single repository. A zero-dependency CLI and an Electron desktop app share one identity store.
 highlights:
@@ -13,10 +11,6 @@ highlights:
   - "Git itself remains the source of truth: no daemon and no hooks."
 ---
 
-## Why it exists
-
-Two identities and one global `.gitconfig` is a mistake waiting to happen: you notice the work address only after pushing to a personal repository. gitid keeps profiles apart from Git's config and applies one in a single step.
-
-## How it is put together
+## Implementation
 
 The CLI is Node.js 18 or newer with no dependencies; profiles are stored in `~/.config/gitid/config.json` and written atomically. The desktop app is Electron with a Vue 3 interface, sharing the same store. Design decisions are recorded in 18 ADRs. Its identity semantics were later carried into DevToolbox.

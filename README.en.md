@@ -32,11 +32,11 @@ After bumping the pnpm version (`packageManager` in `package.json`), regenerate 
 astro.config.mjs                 builds one language per run (SITE_LOCALE=en|zh): decides `site` and the output directory
 src/config/site.ts               domain, title and description per language, plus email and social links
 src/data/
-  projects.ts                    language-independent project facts: repository, version, license, stack, install commands
+  projects.ts                    language-independent project facts: repository, version, license, stack, install commands; the one-line description is quoted from each project's own README
   repos.json                     last-push dates per repository, refreshed by `pnpm sync:repos`
   cv.ts                          work experience, education, skills (one per language)
 src/content/projects/<slug>/
-  en.md / zh.md                  project copy: frontmatter for the ledger and lists, body for the detail page
+  en.md / zh.md                  project copy: frontmatter with the intro and feature list for the detail page, body with the technical notes
 src/i18n/ui.ts                   interface and page copy; both languages must match item by item
 src/lib/                         current locale, project loading, date formatting
 src/components/                  Seal, Header, Footer, ProjectRow (ledger row), CodeBlock, InlineCode
@@ -52,7 +52,7 @@ deploy/                          release script, nginx config and deployment not
 
 ## Adding a project
 
-1. Add its facts to `src/data/projects.ts`: `slug`, repository, version, license, stack, and optionally a live site and quick-start commands.
+1. Add its facts to `src/data/projects.ts`: `slug`, repository, version, license, stack, and optionally a live site and quick-start commands. Quote the one-line `description` from the project's own README rather than writing a new one.
 2. Create `src/content/projects/<slug>/en.md` and `zh.md`. If either language is missing, the build fails and names the missing file.
 3. Add `"slug": { "repo": "owner/repo" }` to `src/data/repos.json` and run `pnpm sync:repos` once. Anonymous GitHub access allows 60 requests per hour, which is enough; set `GITHUB_TOKEN` for a higher limit.
 

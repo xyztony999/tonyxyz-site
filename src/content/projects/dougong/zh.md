@@ -1,7 +1,5 @@
 ---
 lang: zh
-tagline: >-
-  嵌入你的服务器，而不是重装它：轻量、开源、能接管存量环境的运维面板。
 summary: >-
   斗拱面向早已装好 nginx、MySQL / MariaDB、Redis、systemd 服务或 Docker 的 Linux 服务器，装上就能管，不用重装环境。单个 Go 二进制内嵌 Vue 3 界面，状态存在一个 SQLite 文件里，一行命令安装，不上报任何数据。
 highlights:
@@ -13,10 +11,6 @@ highlights:
   - "发布包带 SHA256 与 Sigstore 无密钥签名，面板内升级失败自动回滚。"
 ---
 
-## 为什么做它
-
-大多数服务器面板都想「接管」整台机器：自带 Web 服务器、数据库和运行时。可一台跑了好几年、一切正常的服务器，没理由为了一个面板重装。斗拱的出发点正好相反：先读清楚机器上已经有什么，导入进来，然后就地管理。
-
-## 它是怎么搭的
+## 技术实现
 
 一个 Go 二进制（gin、pgx、Docker client、lego、gopsutil、sigstore-go），用 `go:embed` 内嵌 Vue 3 单页应用，状态放在一个 SQLite 文件里，没有任何别的东西需要安装或常驻。`install.sh` 在 Debian、Ubuntu 和 RHEL 系系统上把它注册成 systemd 服务，下载内置了国内镜像通道。

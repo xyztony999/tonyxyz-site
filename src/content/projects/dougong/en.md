@@ -1,7 +1,5 @@
 ---
 lang: en
-tagline: >-
-  A server panel that adopts the nginx, MySQL and Docker you already run, instead of reinstalling them.
 summary: >-
   Dougong is a lightweight, open-source server panel for machines that already have nginx, MySQL or MariaDB, Redis, systemd services or Docker on them. It ships as one Go binary with an embedded Vue 3 interface and a SQLite store, installs with one line, and collects no telemetry.
 highlights:
@@ -13,10 +11,6 @@ highlights:
   - "Release engineering: SHA256 sums and keyless Sigstore signing, in-panel updates with automatic rollback."
 ---
 
-## Why it exists
-
-Most server panels want to own the machine. They install their own web server, database and runtime, which is a non-starter on a box that has been running fine for years. Dougong starts from the opposite premise: read what is already there, import it, and let you manage it in place.
-
-## How it is put together
+## Implementation
 
 A single Go binary (gin, pgx, the Docker client, lego for ACME, gopsutil, sigstore-go) serves a Vue 3 single-page app from `go:embed` and keeps its state in one SQLite file, so there is nothing else to install or keep running. `install.sh` sets up a systemd service on Debian, Ubuntu and RHEL-based systems, and a mirror channel is built in for downloads from mainland China.

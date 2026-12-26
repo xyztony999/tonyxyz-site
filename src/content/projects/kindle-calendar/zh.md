@@ -1,7 +1,5 @@
 ---
 lang: zh
-tagline: >-
-  把闲置的 Kindle 变成低功耗、常亮的电子墨水天气台历。
 summary: >-
   一个很小的 Flask 服务，把天气、农历与节气、节假日、空气质量和每日一言渲染成灰度分区图片。Kindle 通过 Wi-Fi 自行拉取，只刷新变化的区域，于是屏幕可以整天亮着、几乎不耗电，也不用开着电脑。
 highlights:
@@ -9,13 +7,8 @@ highlights:
   - "为省电而设计：时钟每分钟用本地字形局刷一次，不联网；分区图只在 ETag 变化时拉取；定时全刷清除残影。"
   - "Web 管理端可调整页面顺序与停留时间、搜索城市、配置一言来源、导入导出配置。"
   - "可通过 Render、Docker、宝塔编排或 GitHub Actions 部署到阿里云 ECS。"
-  - "在线实例：kindle-calendar.tonyxyz.cn。"
 ---
 
-## 为什么做它
-
-退役的 Kindle 是一块好屏幕，只是没有好归宿。让电子墨水屏整天亮着，难点在功耗：每一次刷新、每一个请求都要耗电，局部刷新还会留残影。Kindle 台历做的事，大部分就是尽量少做这两件事。
-
-## 它是怎么搭的
+## 技术实现
 
 服务端是 Flask 加 Pillow，农历用 lunar-python，节假日用 icalendar，城市检索用 Open-Meteo。设备端是一个 shell 脚本（`kindle/dash.sh`），用 fbink 与 eips 绘制，只刷新变化的区域。城市、分辨率和字体都在 YAML 里配置。

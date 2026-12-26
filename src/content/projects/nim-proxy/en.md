@@ -1,7 +1,5 @@
 ---
 lang: en
-tagline: >-
-  An OpenAI-compatible relay for NVIDIA NIM with an admin console, from one Python codebase to your own server or to Cloudflare Workers.
 summary: >-
   NIM Proxy keeps the real NVIDIA API keys on the server. Clients call the proxy with keys you issue, `/v1/*` is passed through untouched (streaming, non-streaming and multimodal), and any client that lets you set an OpenAI base URL works as it is.
 highlights:
@@ -13,10 +11,6 @@ highlights:
   - "PBKDF2 password hashes, SHA-256 session tokens and constant-time comparison; 89% test coverage."
 ---
 
-## Why it exists
-
-Handing a real provider key to every client app means every client app can leak it. A relay fixes that, but most relays are written for one hosting model. NIM Proxy was written so that the business layer does not know where it runs.
-
-## How it is put together
+## Implementation
 
 FastAPI and Pydantic v2 for the API, httpx for upstream calls, and a React 19 console built with MUI and Recharts. Storage goes through an adapter: SQLite on a server, D1 on Cloudflare Workers, with the migration SQL shared. `deploy.sh` sets up uvicorn and systemd (optionally nginx and certbot) on Ubuntu or Debian, and a GitHub Actions pipeline tests and deploys to both targets.

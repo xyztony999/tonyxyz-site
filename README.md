@@ -32,11 +32,11 @@ Astro 7.5 要求 Node ≥22.23.4。本项目用的 Node 由 pnpm 管理，所以
 astro.config.mjs                 一次只构建一种语言（SITE_LOCALE=en|zh），据此决定 site 和输出目录
 src/config/site.ts               两个语言的域名、标题、描述，以及邮箱与社交链接
 src/data/
-  projects.ts                    项目里不随语言变化的事实：仓库、版本、许可证、技术栈、安装命令
+  projects.ts                    项目里不随语言变化的事实：仓库、版本、许可证、技术栈、安装命令；一句话介绍照抄各项目自己的 README
   repos.json                     各仓库的最近推送时间，pnpm sync:repos 刷新
   cv.ts                          工作经历、教育、技能（中英各一份）
 src/content/projects/<slug>/
-  en.md / zh.md                  项目文案：frontmatter 是台账和列表用的短文案，正文是详情页的长说明
+  en.md / zh.md                  项目文案：frontmatter 是详情页的简介和功能列表，正文是技术实现
 src/i18n/ui.ts                   界面与页面文案，两种语言类型必须逐项对齐
 src/lib/                         当前语言、取项目、日期格式化
 src/components/                  Seal（印章）、Header、Footer、ProjectRow（台账行）、CodeBlock、InlineCode
@@ -52,7 +52,7 @@ deploy/                          中文版发布脚本、nginx 配置、部署�
 
 ## 加一个项目
 
-1. 在 `src/data/projects.ts` 加一条事实：`slug`、仓库地址、版本、许可证、技术栈，以及可选的在线站点和快速上手命令。
+1. 在 `src/data/projects.ts` 加一条事实：`slug`、仓库地址、版本、许可证、技术栈，以及可选的在线站点和快速上手命令。一句话介绍（`description`）照抄项目自己 README 的开头，不另写。
 2. 新建 `src/content/projects/<slug>/en.md` 和 `zh.md`。缺少任何一种语言的文案，构建都会直接失败并指出缺的路径。
 3. 在 `src/data/repos.json` 加上 `"slug": { "repo": "owner/repo" }`，跑一次 `pnpm sync:repos` 取最近更新时间。GitHub 匿名访问每小时 60 次，够用；需要更高限额时设置 `GITHUB_TOKEN`。
 

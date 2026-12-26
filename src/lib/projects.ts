@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import reposJson from '../data/repos.json';
-import { CATEGORIES, FEATURED_ORDER, PROJECTS, type Category, type ProjectFacts } from '../data/projects';
+import { CATEGORIES, PROJECTS, type Category, type ProjectFacts } from '../data/projects';
 import { monthYear } from './format';
 import { locale } from './locale';
 
@@ -34,12 +34,9 @@ function loadAll(): Promise<Project[]> {
   return cache;
 }
 
-/** 首页精选，按 FEATURED_ORDER 排 */
-export async function getFeatured(): Promise<Project[]> {
-  const all = await loadAll();
-  return all
-    .filter((project) => project.featured)
-    .sort((a, b) => FEATURED_ORDER.indexOf(a.slug) - FEATURED_ORDER.indexOf(b.slug));
+/** 当前语言下的全部项目，顺序与 src/data/projects.ts 一致 */
+export async function getAll(): Promise<Project[]> {
+  return loadAll();
 }
 
 /** 按分类分组，组内按 order 排 */
@@ -56,7 +53,7 @@ export async function getProject(slug: string): Promise<Project | undefined> {
   return all.find((project) => project.slug === slug);
 }
 
-/** 详情页底部「上一个 / 下一个」用的线性顺序：首页精选在前，其余按分类与 order */
+/** 详情页底部「上一个 / 下一个」用的线性顺序：按分类与 order */
 export async function getNeighbors(slug: string): Promise<{ previous?: Project; next?: Project }> {
   const groups = await getByCategory();
   const linear = groups.flatMap((group) => group.projects);

@@ -9,10 +9,9 @@ const t = ui[locale];
 const groups = await getByCategory();
 ---
 
-<BaseLayout path={routes.projects()} title={t.projects.title} description={t.projects.lead}>
+<BaseLayout path={routes.projects()} title={t.projects.title} description={t.projects.description}>
   <section class="page page-head">
     <h1>{t.projects.title}</h1>
-    <p>{t.projects.lead}</p>
   </section>
 
   <div class="page">

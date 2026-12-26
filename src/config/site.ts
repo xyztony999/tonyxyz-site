@@ -10,8 +10,6 @@ export interface LocaleMeta {
   switchLabel: string;
   /** 这一版的正式域名（不带末尾斜杠） */
   url: string;
-  /** 本版部署在哪，写在页脚 */
-  hostedOn: string;
   title: string;
   description: string;
 }
@@ -23,10 +21,8 @@ export const LOCALES: Record<Locale, LocaleMeta> = {
     hreflang: 'en',
     switchLabel: '中文',
     url: 'https://www.tonyxyz.com',
-    hostedOn: 'Cloudflare Pages',
-    title: 'Xinyi Zhang — Software engineer and toolmaker',
-    description:
-      'Xinyi Zhang is a software engineer in Beijing who builds local-first developer tools: Dougong, TinyPost, DevToolbox, DebateTimer and more. All open source.',
+    title: 'Xinyi Zhang — Software engineer',
+    description: 'Personal website of Xinyi Zhang: projects, work experience and education.',
   },
   zh: {
     code: 'zh',
@@ -34,10 +30,8 @@ export const LOCALES: Record<Locale, LocaleMeta> = {
     hreflang: 'zh-Hans',
     switchLabel: 'English',
     url: 'https://tonyxyz.cn',
-    hostedOn: '阿里云 ECS',
     title: '张心一 — 软件开发工程师',
-    description:
-      '张心一，坐标北京的软件开发工程师，业余造开发者工具：斗拱、TinyPost、DevToolbox、辩论计时器等，全部开源。',
+    description: '张心一的个人网站：项目、工作经历与教育背景。',
   },
 };
 

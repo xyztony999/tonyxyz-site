@@ -1,12 +1,9 @@
 ---
 import Seal from './Seal.astro';
 import beianEmblem from '../assets/beian-emblem.png';
-import { FILING, LOCALES, PERSON } from '../config/site';
-import { ui } from '../i18n/ui';
-import { locale, otherLocale } from '../lib/locale';
+import { FILING, PERSON } from '../config/site';
+import { locale } from '../lib/locale';
 
-const t = ui[locale];
-const other = LOCALES[otherLocale];
 const name = locale === 'zh' ? PERSON.nameZh : PERSON.nameEn;
 const year = new Date().getFullYear();
 const links = locale === 'zh' ? ['github', 'gitee', 'linkedin'] : ['github', 'linkedin'];
@@ -35,10 +32,6 @@ const urls: Record<string, string> = { github: PERSON.github, gitee: PERSON.gite
     </ul>
 
     <div class="footer-note">
-      <p>{t.footer.hosted}</p>
-      <p>
-        <a href={other.url} hreflang={other.hreflang} lang={other.lang}>{t.footer.otherEdition}</a>
-      </p>
       <p>© {year} {name}</p>
     </div>
   </div>

@@ -1,6 +1,6 @@
 ---
 import type { Project } from '../lib/projects';
-import { routes } from '../lib/locale';
+import { locale, routes } from '../lib/locale';
 
 interface Props {
   project: Project;
@@ -11,6 +11,6 @@ const { project } = Astro.props;
 
 <a class="ledger__row" href={routes.project(project.slug)}>
   <span class="ledger__name">{project.name}</span>
-  <span class="ledger__tagline">{project.text.data.tagline}</span>
+  <span class="ledger__desc">{project.description[locale]}</span>
   <span class="ledger__stack">{project.stack.join(', ')}</span>
 </a>
