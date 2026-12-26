@@ -7,7 +7,7 @@ import type { Locale } from '../config/site';
  * 项目的一句话介绍照抄各项目自己的 README（src/data/projects.ts），简历内容在 src/data/cv.ts。
  */
 export interface UI {
-  nav: { projects: string; experience: string; about: string; skip: string };
+  nav: { projects: string; experience: string; skip: string };
   actions: { theme: string; github: string; seal: string };
   home: { role: string };
   projects: {
@@ -25,14 +25,13 @@ export interface UI {
     spec: { stack: string; platforms: string; license: string; release: string; updated: string; repository: string };
   };
   cv: { title: string; description: string; work: string; education: string; skills: string };
-  about: { title: string; line: string; contact: string };
   notFound: { title: string; home: string; projects: string };
   copy: { label: string; done: string };
 }
 
 export const ui: Record<Locale, UI> = {
   en: {
-    nav: { projects: 'Projects', experience: 'Experience', about: 'About', skip: 'Skip to content' },
+    nav: { projects: 'Projects', experience: 'Experience', skip: 'Skip to content' },
     actions: { theme: 'Switch between light and dark theme', github: 'GitHub profile', seal: 'Seal mark with the character 张' },
     home: { role: 'Software engineer in Beijing' },
     projects: {
@@ -63,12 +62,11 @@ export const ui: Record<Locale, UI> = {
       education: 'Education',
       skills: 'Skills',
     },
-    about: { title: 'About', line: 'Xinyi Zhang, software engineer, Beijing', contact: 'Contact' },
     notFound: { title: 'This page isn’t here.', home: 'Home', projects: 'Projects' },
     copy: { label: 'Copy', done: 'Copied' },
   },
   zh: {
-    nav: { projects: '项目', experience: '经历', about: '关于', skip: '跳到正文' },
+    nav: { projects: '项目', experience: '经历', skip: '跳到正文' },
     actions: { theme: '切换明暗主题', github: 'GitHub 主页', seal: '「张」字印章' },
     home: { role: '软件开发工程师，北京' },
     projects: {
@@ -93,7 +91,6 @@ export const ui: Record<Locale, UI> = {
       },
     },
     cv: { title: '经历', description: '张心一的工作经历与教育背景', work: '工作', education: '教育', skills: '技能' },
-    about: { title: '关于', line: '张心一，软件开发工程师，北京', contact: '联系' },
     notFound: { title: '找不到这个页面。', home: '首页', projects: '项目' },
     copy: { label: '复制', done: '已复制' },
   },

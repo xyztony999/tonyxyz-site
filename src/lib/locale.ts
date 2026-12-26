@@ -25,5 +25,4 @@ export const routes = {
   projects: () => '/projects/',
   project: (slug: string) => `/projects/${slug}/`,
   experience: () => '/experience/',
-  about: () => '/about/',
 } as const;

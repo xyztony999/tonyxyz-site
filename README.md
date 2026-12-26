@@ -40,7 +40,7 @@ src/content/projects/<slug>/
 src/i18n/ui.ts                   界面与页面文案，两种语言类型必须逐项对齐
 src/lib/                         当前语言、取项目、日期格式化
 src/components/                  Seal（印章）、Header、Footer、ProjectRow（台账行）、CodeBlock、InlineCode
-src/pages/                       首页、projects、projects/[slug]、experience、about、404、robots.txt
+src/pages/                       首页、projects、projects/[slug]、experience、404、robots.txt
 src/styles/global.css            全部样式；颜色、字体、间距的 token 在 :root，明暗主题只切换变量
 scripts/
   build.mjs                      分语言构建（package.json 里的 build / build:en / build:zh）
@@ -59,7 +59,7 @@ deploy/                          中文版发布脚本、nginx 配置、部署�
 ## 改简历或页面文案
 
 - 工作经历、教育、技能：`src/data/cv.ts`。
-- 首页标题、关于页、按钮文字等：`src/i18n/ui.ts`。
+- 首页的职位一行、按钮文字等：`src/i18n/ui.ts`。
 - 邮箱、GitHub、Gitee、LinkedIn、备案号：`src/config/site.ts`。
 
 ## 设计

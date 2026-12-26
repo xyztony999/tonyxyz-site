@@ -16,7 +16,6 @@ const name = locale === 'zh' ? PERSON.nameZh : PERSON.nameEn;
 const links = [
   { href: routes.projects(), label: t.nav.projects, match: (p: string) => p === routes.projects() || p.startsWith('/projects/') },
   { href: routes.experience(), label: t.nav.experience, match: (p: string) => p === routes.experience() },
-  { href: routes.about(), label: t.nav.about, match: (p: string) => p === routes.about() },
 ];
 ---
 

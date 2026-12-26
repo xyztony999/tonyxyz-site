@@ -40,7 +40,7 @@ src/content/projects/<slug>/
 src/i18n/ui.ts                   interface and page copy; both languages must match item by item
 src/lib/                         current locale, project loading, date formatting
 src/components/                  Seal, Header, Footer, ProjectRow (ledger row), CodeBlock, InlineCode
-src/pages/                       home, projects, projects/[slug], experience, about, 404, robots.txt
+src/pages/                       home, projects, projects/[slug], experience, 404, robots.txt
 src/styles/global.css            all styles; colour, type and spacing tokens live in :root, themes only swap variables
 scripts/
   build.mjs                      per-language build (build / build:en / build:zh in package.json)
@@ -59,7 +59,7 @@ deploy/                          release script, nginx config and deployment not
 ## Editing the résumé or page copy
 
 - Work, education, skills: `src/data/cv.ts`.
-- Headlines, the About page, button labels: `src/i18n/ui.ts`.
+- The role line on the home page, button labels: `src/i18n/ui.ts`.
 - Email, GitHub, Gitee, LinkedIn, and the filing numbers shown in the Chinese edition's footer: `src/config/site.ts`.
 
 ## Design
